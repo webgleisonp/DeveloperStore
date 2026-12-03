@@ -1,8 +1,5 @@
-﻿using DeveloperStore.Domain.Enums;
-using DeveloperStore.Domain.Shared;
-using DeveloperStore.Domain.ValueObjects;
-using MediatR;
+using DeveloperStore.Domain.Enums;
 
 namespace DeveloperStore.Application.Usecases.Users;
 
-public sealed record CreateUserCommand(string Email, string UserName, string Password, Name Name, Address Address, string Phone, Status Status, Role Role) : IRequest<Result<UserResponse>>;
+public sealed record CreateUserCommand(string Email, string UserName, string Password, NameRequest Name, AddressRequest Address, string Phone, Status Status, Role Role);

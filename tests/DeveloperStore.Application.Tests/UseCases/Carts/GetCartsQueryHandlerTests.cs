@@ -1,4 +1,4 @@
-﻿using Bogus;
+using Bogus;
 using DeveloperStore.Application.Usecases.Carts;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
@@ -18,25 +18,16 @@ public class GetCartsQueryHandlerTests
         _handler = new GetCartsQueryHandler(_cartsRepository, _cartItemsRepository);
     }
 
-    private static Faker<Cart> CartFaker =>
-        new Faker<Cart>()
-            .RuleFor(c => c.Id, f => f.Random.Int(1, 1000))
-            .RuleFor(c => c.UserId, f => f.Random.Number())
-            .RuleFor(c => c.CreateDate, f => f.Date.Past());
+    private static List<Cart> CartFaker(int count) => Enumerable.Range(0, count).Select(_ => TestEntityFactory.NewCart()).ToList();
 
-    private static Faker<CartItem> CartItemFaker =>
-        new Faker<CartItem>()
-            .RuleFor(ci => ci.CartId, f => f.Random.Int(1, 1000))
-            .RuleFor(ci => ci.ProductId, f => f.Random.Int(1, 500))
-            .RuleFor(ci => ci.Quantity, f => f.Random.Int(1, 10))
-            .RuleFor(ci => ci.Price, f => f.Random.Decimal(1, 100));
+    private static List<CartItem> CartItemFaker(int count) => Enumerable.Range(0, count).Select(_ => TestEntityFactory.NewCartItem()).ToList();
 
     [Fact]
     public async Task GetCartsQueryHandler_ShouldReturnSuccess_WhenCartsAndItemsExist()
     {
         // Arrange
-        var carts = CartFaker.Generate(5);
-        var cartItems = CartItemFaker.Generate(10);
+        var carts = CartFaker(5);
+        var cartItems = CartItemFaker(10);
 
         _cartsRepository.GetCartsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<Cart>>(carts));
         _cartItemsRepository.GetCartItemsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<CartItem>>(cartItems));
@@ -72,7 +63,7 @@ public class GetCartsQueryHandlerTests
     public async Task GetCartsQueryHandler_ShouldReturnFailure_WhenNoCartItemsExist()
     {
         // Arrange
-        var carts = CartFaker.Generate(5);
+        var carts = CartFaker(5);
         _cartsRepository.GetCartsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<Cart>>(carts));
         _cartItemsRepository.GetCartItemsAsync(Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IEnumerable<CartItem>>(default!));
@@ -91,9 +82,9 @@ public class GetCartsQueryHandlerTests
     public async Task GetCartsQueryHandler_ShouldApplyPagination_WhenPageAndPageSizeAreProvided()
     {
         // Arrange
-        var carts = CartFaker.Generate(10);
+        var carts = CartFaker(10);
         _cartsRepository.GetCartsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<Cart>>(carts));
-        _cartItemsRepository.GetCartItemsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<CartItem>>(CartItemFaker.Generate(20)));
+        _cartItemsRepository.GetCartItemsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<CartItem>>(CartItemFaker(20)));
 
         var query = new GetCartsQuery { Page = 1, PageSize = 5 };
 
@@ -109,9 +100,9 @@ public class GetCartsQueryHandlerTests
     public async Task GetCartsQueryHandler_ShouldReturnFailure_WhenPageIsInvalid()
     {
         // Arrange
-        var carts = CartFaker.Generate(10);
+        var carts = CartFaker(10);
         _cartsRepository.GetCartsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<Cart>>(carts));
-        _cartItemsRepository.GetCartItemsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<CartItem>>(CartItemFaker.Generate(20)));
+        _cartItemsRepository.GetCartItemsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<CartItem>>(CartItemFaker(20)));
 
         var query = new GetCartsQuery { Page = -1, PageSize = 5 };
 
@@ -127,15 +118,16 @@ public class GetCartsQueryHandlerTests
     public async Task GetCartsQueryHandler_ShouldOrderResults_WhenOrderParameterIsProvided()
     {
         // Arrange
+        var userId = Guid.NewGuid();
         var carts = new List<Cart>
         {
-            new Cart { Id = 3, UserId = 1, CreateDate = new DateTime(2023, 1, 3) },
-            new Cart { Id = 1, UserId = 1, CreateDate = new DateTime(2023, 1, 1) },
-            new Cart { Id = 2, UserId = 1, CreateDate = new DateTime(2023, 1, 2) }
+            TestEntityFactory.NewCart(userId, new DateTime(2023, 1, 3)),
+            TestEntityFactory.NewCart(userId, new DateTime(2023, 1, 1)),
+            TestEntityFactory.NewCart(userId, new DateTime(2023, 1, 2))
         };
 
         _cartsRepository.GetCartsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<Cart>>(carts));
-        _cartItemsRepository.GetCartItemsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<CartItem>>(CartItemFaker.Generate(5)));
+        _cartItemsRepository.GetCartItemsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEnumerable<CartItem>>(CartItemFaker(5)));
 
         var query = new GetCartsQuery { Order = "id asc" };
 
@@ -145,6 +137,6 @@ public class GetCartsQueryHandlerTests
         // Assert
         Assert.True(result.IsSuccess);
         var orderedIds = result.Value.Select(c => c.Id).ToList();
-        Assert.Equal(new List<int> { 1, 2, 3 }, orderedIds);
+        Assert.Equal(carts.OrderBy(cart => cart.Id).Select(cart => cart.Id), orderedIds);
     }
 }

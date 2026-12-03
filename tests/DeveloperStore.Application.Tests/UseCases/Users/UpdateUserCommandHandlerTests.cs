@@ -1,4 +1,4 @@
-﻿using Bogus;
+using Bogus;
 using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Application.Usecases.Users;
 using DeveloperStore.Domain.Abstractions.Repositories;
@@ -15,7 +15,7 @@ public class UpdateUserCommandHandlerTests
     private readonly IUserRepository _userRepository;
     private readonly IUnityOfWork _unitOfWork;
     private readonly UpdateUserCommandHandler _handler;
-    private readonly Faker<User> _faker;
+    private readonly Faker _faker;
 
     public UpdateUserCommandHandlerTests()
     {
@@ -23,29 +23,20 @@ public class UpdateUserCommandHandlerTests
         _unitOfWork = Substitute.For<IUnityOfWork>();
         _handler = new UpdateUserCommandHandler(_userRepository, _unitOfWork);
 
-        _faker = new Faker<User>()
-            .RuleFor(u => u.Id, f => f.Random.Number())
-            .RuleFor(u => u.Email, f => f.Internet.Email())
-            .RuleFor(u => u.UserName, f => f.Internet.UserName())
-            .RuleFor(u => u.Password, f => f.Internet.Password())
-            .RuleFor(u => u.Name, f => new Name(f.Name.FirstName(), f.Name.LastName()))
-            .RuleFor(u => u.Address, f => new Address(f.Address.City(), f.Address.StreetName(), 200, f.Address.ZipCode(), f.Address.Latitude().ToString("F2"), f.Address.Longitude().ToString("F2")))
-            .RuleFor(u => u.Phone, f => f.Phone.PhoneNumber())
-            .RuleFor(u => u.Status, f => f.PickRandom<Status>())
-            .RuleFor(u => u.Role, f => f.PickRandom<Role>());
+        _faker = new Faker();
     }
 
     [Fact]
     public async Task UpdateUserCommandHandler_ShouldUpdateUser_WhenUserExists()
     {
         // Arrange
-        var existingUser = _faker.Generate();
+        var existingUser = TestEntityFactory.NewUser();
         var command = new UpdateUserCommand(existingUser.Id,
             "newemail@example.com",
             "NewUserName",
-            "NewPassword123",
-            new Name("New", "Name"),
-            new Address("New Street", "New City", 200, "10001000", "+30", "-30"),
+            "NewPass123",
+            new NameRequest("New", "Name"),
+            new AddressRequest("New City", "New Street", 200, "10001000", "+30", "-30"),
             "123456789",
             Status.Active,
             Role.Admin
@@ -76,12 +67,12 @@ public class UpdateUserCommandHandlerTests
     public async Task UpdateUserCommandHandler_ShouldReturnFailure_WhenUserNotFound()
     {
         // Arrange
-        var command = new UpdateUserCommand(1,
+        var command = new UpdateUserCommand(Guid.NewGuid(),
             "newemail@example.com",
             "NewUserName",
-            "NewPassword123",
-            new Name("New", "Name"),
-            new Address("New Street", "New City", 200, "10001000", "+30", "-30"),
+            "NewPass123",
+            new NameRequest("New", "Name"),
+            new AddressRequest("New City", "New Street", 200, "10001000", "+30", "-30"),
             "123456789",
             Status.Active,
             Role.Admin
@@ -105,12 +96,12 @@ public class UpdateUserCommandHandlerTests
     public async Task UpdateUserCommandHandler_ShouldThrowException_WhenRepositoryFails()
     {
         // Arrange
-        var command = new UpdateUserCommand(1,
+        var command = new UpdateUserCommand(Guid.NewGuid(),
             "newemail@example.com",
             "NewUserName",
-            "NewPassword123",
-            new Name("New", "Name"),
-            new Address("New Street", "New City", 200, "10001000", "+30", "-30"),
+            "NewPass123",
+            new NameRequest("New", "Name"),
+            new AddressRequest("New City", "New Street", 200, "10001000", "+30", "-30"),
             "123456789",
             Status.Active,
             Role.Admin

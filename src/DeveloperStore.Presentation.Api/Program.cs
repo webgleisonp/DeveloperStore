@@ -3,38 +3,33 @@ using DeveloperStore.Application;
 using DeveloperStore.Infra.Data;
 using DeveloperStore.Infra.Security;
 using DeveloperStore.Presentation.Endpoints;
+using DeveloperStore.Presentation.Api.Swagger;
+using DeveloperStore.Presentation.Api.ExceptionHandling;
+using DeveloperStore.Presentation.Api.Middleware;
+using Microsoft.OpenApi;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddSerilog((services, loggerConfiguration) =>
+    loggerConfiguration
+        .ReadFrom.Configuration(builder.Configuration)
+        .ReadFrom.Services(services));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    options.AddSecurityDefinition("OAuth2", new OpenApiSecurityScheme
     {
-        Description = "Insira o token abaixo, não é necessário incluir Bearer no início",
-        Name = "Authorization",
-        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT"
-    });
-
-    options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
-    {
+        Type = SecuritySchemeType.OAuth2,
+        Flows = new OpenApiOAuthFlows
         {
-            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            Password = new OpenApiOAuthFlow
             {
-                Reference = new Microsoft.OpenApi.Models.OpenApiReference
-                {
-                    Id = "Bearer",
-                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme
-                }
-            },
-            new List<string>()
+                TokenUrl = new Uri("/api/v1/auth/token", UriKind.Relative),
+                Scopes = new Dictionary<string, string>()
+            }
         }
     });
+    options.OperationFilter<AuthorizeOperationFilter>();
 });
 
 builder.Services.AddApiVersioning(options =>
@@ -52,9 +47,13 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructureData(builder.Configuration);
 builder.Services.AddInfraSecurity(builder.Configuration);
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
 
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseSerilogRequestLogging();
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 app.UseAuthentication();

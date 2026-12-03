@@ -1,3 +1,3 @@
-﻿namespace DeveloperStore.Domain.Abstractions;
+namespace DeveloperStore.Domain.Abstractions;
 
 public interface IBaseResult { }

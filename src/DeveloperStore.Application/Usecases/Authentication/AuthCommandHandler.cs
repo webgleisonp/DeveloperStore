@@ -1,12 +1,11 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
-using MediatR;
 
 namespace DeveloperStore.Application.Usecases.Authentication;
 
-internal sealed class AuthCommandHandler(IUserRepository userRepository, IJwtProvider jwtProvider) : IRequestHandler<AuthCommand, Result<AuthResponse>>
+public sealed class AuthCommandHandler(IUserRepository userRepository, IJwtProvider jwtProvider)
 {
     public async Task<Result<AuthResponse>> Handle(AuthCommand request, CancellationToken cancellationToken)
     {

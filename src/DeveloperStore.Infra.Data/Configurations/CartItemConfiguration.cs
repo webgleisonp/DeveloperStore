@@ -1,4 +1,4 @@
-﻿using DeveloperStore.Domain.Entities;
+using DeveloperStore.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -10,9 +10,7 @@ internal class CartItemConfiguration : IEntityTypeConfiguration<CartItem>
     {
         builder.ToTable("cartitems");
 
-        builder.Property(p => p.Id)
-            .ValueGeneratedOnAdd()
-            .UseIdentityColumn();
+        builder.Property(p => p.Id).ValueGeneratedNever();
 
         builder.HasKey(x => x.Id);
 

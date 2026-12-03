@@ -1,20 +1,18 @@
 # DeveloperStore API
 
-API REST desenvolvida em .NET 8 para gerenciamento de uma loja virtual.
+API REST desenvolvida em .NET 10 para gerenciamento de uma loja virtual.
 
 ## 🚀 Tecnologias
 
-- .NET 8
+- .NET 10
 - PostgreSQL
 - Docker
 - Entity Framework Core
-- MediatR
-- FluentValidation
 
 ## 📋 Pré-requisitos
 
 - [Docker](https://www.docker.com/products/docker-desktop/)
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (opcional, apenas para desenvolvimento)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (opcional, apenas para desenvolvimento)
 
 ## 🏃 Como Executar
 
@@ -28,6 +26,11 @@ bash
 
 docker-compose up -d
 
+## Aplique a migração com o comando abaixo
+
+```bash
+dotnet ef database update --project src/DeveloperStore.Infra.Data/DeveloperStore.Infra.Data.csproj --startup-project src/DeveloperStore.Presentation.Api/DeveloperStore.Presentation.Api.csproj
+```
 
 3. Acesse os serviços:
 - API: http://localhost:5000/swagger

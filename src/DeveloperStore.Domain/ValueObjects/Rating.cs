@@ -1,3 +1,19 @@
-﻿namespace DeveloperStore.Domain.ValueObjects;
+using DeveloperStore.Domain.Shared;
 
-public sealed record Rating(decimal? Rate, int? Count);
+namespace DeveloperStore.Domain.ValueObjects;
+
+public sealed record Rating
+{
+    private Rating() { }
+
+    private Rating(decimal? rate, int? count)
+    {
+        Rate = rate;
+        Count = count;
+    }
+
+    public decimal? Rate { get; private set; }
+    public int? Count { get; private set; }
+
+    public static Result<Rating> Create(decimal? rate, int? count) => Result.Success(new Rating(rate, count));
+}

@@ -1,35 +1,25 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
-using MediatR;
+using DeveloperStore.Domain.ValueObjects;
 
 namespace DeveloperStore.Application.Usecases.Products;
 
-internal sealed class CreateProductCommandHandler(IProductRepository productRepository, IUnityOfWork unityOfWork) : IRequestHandler<CreateProductCommand, Result<ProductResponse>>
+public sealed class CreateProductCommandHandler(IProductRepository productRepository, IUnityOfWork unityOfWork)
 {
     public async Task<Result<ProductResponse>> Handle(CreateProductCommand request, CancellationToken cancellationToken)
     {
-        var productExists = await productRepository.GetProductsByTitleAsync(request.Title, cancellationToken);
-
-        if (productExists is not null)
+        var rating = Rating.Create(request.RatingRate, request.RatingCount).Value;
+        var product = Product.Create(request.Title, request.Price, request.Description, request.Category, request.Image, rating);
+        if (product.IsFailure) return Result.Failure<ProductResponse>(product.Error);
+        if (await productRepository.GetProductsByTitleAsync(request.Title, cancellationToken) is not null)
             return Result.Failure<ProductResponse>(DomainErrors.Product.ProductExists);
 
-        var newProduct = new Product
-        {
-            Title = request.Title,
-            Price = request.Price,
-            Description = request.Description,
-            Category = request.Category,
-            Image = request.Image,
-            Rating = request.Rating
-        };
-
-        await productRepository.CreateProductsAsync(newProduct, cancellationToken);
-
+        await productRepository.CreateProductsAsync(product.Value, cancellationToken);
         await unityOfWork.SaveChangesAsync(cancellationToken);
-
-        return Result.Success(new ProductResponse(newProduct.Id, newProduct.Title, newProduct.Price, newProduct.Description, newProduct.Category, newProduct.Image, newProduct.Rating));
+        var value = product.Value;
+        return Result.Success(new ProductResponse(value.Id, value.Title, value.Price, value.Description, value.Category, value.Image, value.Rating));
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace DeveloperStore.Infra.Security.Models;
+namespace DeveloperStore.Infra.Security.Models;
 
 public sealed class JwtOptions
 {

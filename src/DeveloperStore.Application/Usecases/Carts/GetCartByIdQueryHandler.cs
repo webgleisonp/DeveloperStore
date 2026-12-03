@@ -1,11 +1,10 @@
-﻿using DeveloperStore.Domain.Abstractions.Repositories;
+using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
-using MediatR;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-internal sealed class GetCartByIdQueryHandler(ICartsRepository cartsRepository, ICartItemsRepository cartItemsRepository) : IRequestHandler<GetCartByIdQuery, Result<CartsResponse>>
+public sealed class GetCartByIdQueryHandler(ICartsRepository cartsRepository, ICartItemsRepository cartItemsRepository)
 {
     public async Task<Result<CartsResponse>> Handle(GetCartByIdQuery request, CancellationToken cancellationToken)
     {

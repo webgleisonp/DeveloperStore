@@ -1,4 +1,4 @@
-﻿using DeveloperStore.Domain.Abstractions.Repositories;
+using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,7 +18,7 @@ internal sealed class ProductRepository(DeveloperStoreDbContext dbContext) : IPr
         return Task.CompletedTask;
     }
 
-    public async Task<Product> GetProductByIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<Product> GetProductByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var data = await dbContext.Products.SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
 

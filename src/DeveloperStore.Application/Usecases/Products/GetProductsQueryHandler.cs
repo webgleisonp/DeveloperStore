@@ -1,13 +1,12 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
-using MediatR;
 
 namespace DeveloperStore.Application.Usecases.Products;
 
-internal sealed class GetProductsQueryHandler(IProductRepository productRepository) : IRequestHandler<GetProductsQuery, PaginatedResult<IEnumerable<ProductResponse>>>, IPagedResultHandler<Product>
+public sealed class GetProductsQueryHandler(IProductRepository productRepository) : IPagedResultHandler<Product>
 {
     public async Task<PaginatedResult<IEnumerable<ProductResponse>>> Handle(GetProductsQuery request, CancellationToken cancellationToken)
     {
@@ -45,7 +44,7 @@ internal sealed class GetProductsQueryHandler(IProductRepository productReposito
                 }
             }
 
-            products = (orderedResult is not null || orderedResult.Count() == 0) ? orderedResult.AsEnumerable() : products;
+            products = orderedResult is not null ? orderedResult : products;
         }
 
         var totalItems = products.Count();
@@ -69,7 +68,7 @@ internal sealed class GetProductsQueryHandler(IProductRepository productReposito
 
         var response = products.Select(p => new ProductResponse(p.Id, p.Title, p.Price, p.Description, p.Category, p.Image, p.Rating));
 
-        return PaginatedResult.Success(response, totalItems, currentPage, totalPages);
+        return PaginatedResult.Success(response, totalItems, currentPage, pageSize);
     }
 
     public object? GetPropertyValue(Product value, string propertyName)

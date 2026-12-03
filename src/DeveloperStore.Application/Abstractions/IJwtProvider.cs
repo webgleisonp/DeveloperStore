@@ -1,4 +1,4 @@
-﻿using DeveloperStore.Domain.Entities;
+using DeveloperStore.Domain.Entities;
 
 namespace DeveloperStore.Application.Abstractions;
 

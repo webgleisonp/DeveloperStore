@@ -1,4 +1,4 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Infra.Security.Authentication;
 using DeveloperStore.Infra.Security.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

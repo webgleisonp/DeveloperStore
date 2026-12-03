@@ -1,37 +1,32 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
-using MediatR;
+using DeveloperStore.Domain.ValueObjects;
 
 namespace DeveloperStore.Application.Usecases.Users;
 
-internal sealed class CreateUserCommandHandler(IUserRepository userRepository, IUnityOfWork unitOfWork) : IRequestHandler<CreateUserCommand, Result<UserResponse>>
+public sealed class CreateUserCommandHandler(IUserRepository userRepository, IUnityOfWork unitOfWork)
 {
     public async Task<Result<UserResponse>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
-        var userExists = await userRepository.GetUserByEmailAsync(request.Email, cancellationToken);
+        if (request.Name is null) return Result.Failure<UserResponse>(UserErrors.NameRequired);
+        if (request.Address is null) return Result.Failure<UserResponse>(UserErrors.AddressRequired);
+        var name = Name.Create(request.Name.FirstName, request.Name.LastName);
+        if (name.IsFailure) return Result.Failure<UserResponse>(name.Error);
+        var address = Address.Create(request.Address.City, request.Address.Street, request.Address.Number, request.Address.PostCode, request.Address.Latitude, request.Address.Longitude);
+        if (address.IsFailure) return Result.Failure<UserResponse>(address.Error);
+        var user = User.Create(request.Email, request.UserName, request.Password, name.Value, address.Value, request.Phone, request.Status, request.Role);
+        if (user.IsFailure) return Result.Failure<UserResponse>(user.Error);
 
-        if (userExists is not null)
+        if (await userRepository.GetUserByEmailAsync(request.Email, cancellationToken) is not null)
             return Result.Failure<UserResponse>(DomainErrors.User.UserExists);
 
-        var newUser = new User
-        {
-            Email = request.Email,
-            UserName = request.UserName,
-            Password = request.Password,
-            Name = request.Name,
-            Address = request.Address,
-            Phone = request.Phone,
-            Status = request.Status,
-            Role = request.Role
-        };
-
-        await userRepository.CreateNewUserAsync(newUser, cancellationToken);
-
+        await userRepository.CreateNewUserAsync(user.Value, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-
-        return Result.Success(new UserResponse(newUser.Id, newUser.Email, newUser.UserName, newUser.Password, newUser.Name, newUser.Address, newUser.Phone, newUser.Status, newUser.Role));
+        return Result.Success(ToResponse(user.Value));
     }
+
+    private static UserResponse ToResponse(User user) => new(user.Id, user.Email, user.UserName, user.Password, user.Name, user.Address, user.Phone, user.Status, user.Role);
 }

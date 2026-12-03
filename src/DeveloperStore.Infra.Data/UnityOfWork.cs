@@ -1,4 +1,4 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 
 namespace DeveloperStore.Infra.Data;
 

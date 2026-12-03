@@ -1,13 +1,12 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
-using MediatR;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-internal sealed class GetCartsQueryHandler(ICartsRepository cartsRepository, ICartItemsRepository cartItemsRepository) : IRequestHandler<GetCartsQuery, PaginatedResult<IEnumerable<CartsResponse>>>, IPagedResultHandler<Cart>
+public sealed class GetCartsQueryHandler(ICartsRepository cartsRepository, ICartItemsRepository cartItemsRepository) : IPagedResultHandler<Cart>
 {
     public async Task<PaginatedResult<IEnumerable<CartsResponse>>> Handle(GetCartsQuery request, CancellationToken cancellationToken)
     {
@@ -49,7 +48,7 @@ internal sealed class GetCartsQueryHandler(ICartsRepository cartsRepository, ICa
                         : orderedResult.ThenBy(u => GetPropertyValue(u, propertyName));
                 }
             }
-            carts = (orderedResult is not null || orderedResult.Count() == 0) ? orderedResult.AsEnumerable() : carts;
+            carts = orderedResult is not null ? orderedResult : carts;
         }
 
         var totalItems = carts.Count();

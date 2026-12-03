@@ -1,6 +1,5 @@
-﻿using DeveloperStore.Domain.Shared;
-using MediatR;
+using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Application.Usecases.Users;
 
-public sealed record GetUserByIdQuery(int Id) : IRequest<Result<UserResponse>>;
+public sealed record GetUserByIdQuery(Guid Id);

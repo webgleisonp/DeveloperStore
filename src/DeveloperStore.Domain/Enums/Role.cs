@@ -1,4 +1,4 @@
-﻿namespace DeveloperStore.Domain.Enums;
+namespace DeveloperStore.Domain.Enums;
 
 public enum Role
 {

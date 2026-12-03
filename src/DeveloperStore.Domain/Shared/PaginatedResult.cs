@@ -1,4 +1,4 @@
-﻿using DeveloperStore.Domain.Abstractions;
+using DeveloperStore.Domain.Abstractions;
 
 namespace DeveloperStore.Domain.Shared;
 

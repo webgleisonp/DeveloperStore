@@ -1,7 +1,8 @@
-﻿using DeveloperStore.Application.Usecases.Carts;
+using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Usecases.Carts;
 using DeveloperStore.Domain.Shared;
 using DeveloperStore.Presentation.Endpoints.Abstractions;
-using MediatR;
+using DeveloperStore.Presentation.Endpoints.Requests;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -67,14 +68,13 @@ internal sealed class MapCartsEndpoint : IEndpointMap
             .MapToApiVersion(1);
     }
 
-    public async Task<IResult> GetCartsAsync(ISender sender,
-        [FromQuery] int? page,
-        [FromQuery] int? pageSize,
+    public async Task<IResult> GetCartsAsync(GetCartsQueryHandler handler,
+        [AsParameters] PaginationRequestDto pagination,
         [FromQuery] string? order,
         CancellationToken cancellationToken)
     {
-        var query = new GetCartsQuery(page, pageSize, order);
-        var result = await sender.Send(query, cancellationToken);
+        var query = new GetCartsQuery(pagination.Page, pagination.PageSize, order);
+        var result = await handler.Handle(query, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);
@@ -85,12 +85,12 @@ internal sealed class MapCartsEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> GetCartByIdAsync(ISender sender,
-        [FromRoute] int id,
+    public async Task<IResult> GetCartByIdAsync(GetCartByIdQueryHandler handler,
+        [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var query = new GetCartByIdQuery(id);
-        var result = await sender.Send(query, cancellationToken);
+        var result = await handler.Handle(query, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);
@@ -101,12 +101,12 @@ internal sealed class MapCartsEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> CreateCartAsync(ISender sender,
+    public async Task<IResult> CreateCartAsync(ICommandExecutor executor, CreateCartCommandHandler handler,
         [FromBody] CartsRequest request,
         CancellationToken cancellationToken)
     {
         var command = new CreateCartCommand(request.UserId, request.CreateDate, request.CartItems);
-        var result = await sender.Send(command, cancellationToken);
+        var result = await executor.ExecuteAsync(command, handler.Handle, cancellationToken);
 
         if (result.IsSuccess)
             return Results.Ok(result);
@@ -114,13 +114,13 @@ internal sealed class MapCartsEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> AddItemToCartAsync(ISender sender,
-        [FromRoute] int id,
+    public async Task<IResult> AddItemToCartAsync(ICommandExecutor executor, AddItemToCartCommandHandler handler,
+        [FromRoute] Guid id,
         [FromBody] CartItemsRequest request,
         CancellationToken cancellationToken)
     {
         var command = new AddItemToCartCommand(id, request.ProductId, request.Quantity, request.ItemPrice);
-        var result = await sender.Send(command, cancellationToken);
+        var result = await executor.ExecuteAsync(command, handler.Handle, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);
@@ -131,12 +131,12 @@ internal sealed class MapCartsEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> DeleteCartAsync(ISender sender,
-        [FromRoute] int id,
+    public async Task<IResult> DeleteCartAsync(ICommandExecutor executor, DeleteCartCommandHandler handler,
+        [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var command = new DeleteCartCommand(id);
-        var result = await sender.Send(command, cancellationToken);
+        var result = await executor.ExecuteAsync(command, handler.Handle, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);
@@ -147,13 +147,13 @@ internal sealed class MapCartsEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> DeleteCartItemAsync(ISender sender,
-        [FromRoute] int id,
-        [FromRoute] int itemId,
+    public async Task<IResult> DeleteCartItemAsync(ICommandExecutor executor, DeleteCartItemCommandHandler handler,
+        [FromRoute] Guid id,
+        [FromRoute] Guid itemId,
         CancellationToken cancellationToken)
     {
         var command = new DeleteCartItemCommand(id, itemId);
-        var result = await sender.Send(command, cancellationToken);
+        var result = await executor.ExecuteAsync(command, handler.Handle, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);

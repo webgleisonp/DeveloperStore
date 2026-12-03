@@ -1,31 +1,31 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
+using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
-using MediatR;
+using DeveloperStore.Domain.ValueObjects;
 
 namespace DeveloperStore.Application.Usecases.Products;
 
-internal sealed class UpdateProductCommandHandler(IProductRepository productRepository, IUnityOfWork unityOfWork) : IRequestHandler<UpdateProductCommand, Result<ProductResponse>>
+public sealed class UpdateProductCommandHandler(IProductRepository productRepository, IUnityOfWork unityOfWork)
 {
     public async Task<Result<ProductResponse>> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
     {
-        var productExists = await productRepository.GetProductByIdAsync(request.Id, cancellationToken);
+        var rating = Rating.Create(request.RatingRate, request.RatingCount).Value;
+        var candidate = Product.Create(request.Title, request.Price, request.Description, request.Category, request.Image, rating);
+        if (candidate.IsFailure) return Result.Failure<ProductResponse>(candidate.Error);
+        var product = await productRepository.GetProductByIdAsync(request.Id, cancellationToken);
+        if (product is null) return Result.Failure<ProductResponse>(DomainErrors.Product.ProductNotFound);
 
-        if (productExists is null)
-            return Result.Failure<ProductResponse>(DomainErrors.Product.ProductNotFound);
+        product.SetTitle(candidate.Value.Title);
+        product.SetPrice(candidate.Value.Price);
+        product.SetDescription(candidate.Value.Description);
+        product.SetCategory(candidate.Value.Category);
+        product.SetImage(candidate.Value.Image);
+        product.SetRating(candidate.Value.Rating);
 
-        productExists.Title = request.Title;
-        productExists.Price = request.Price;
-        productExists.Description = request.Description;
-        productExists.Category = request.Category;
-        productExists.Image = request.Image;
-        productExists.Rating = request.Rating;
-
-        await productRepository.UpdateProductAsync(productExists, cancellationToken);
-
+        await productRepository.UpdateProductAsync(product, cancellationToken);
         await unityOfWork.SaveChangesAsync(cancellationToken);
-
-        return Result.Success(new ProductResponse(productExists.Id, productExists.Title, productExists.Price, productExists.Description, productExists.Category, productExists.Image, productExists.Rating));
+        return Result.Success(new ProductResponse(product.Id, product.Title, product.Price, product.Description, product.Category, product.Image, product.Rating));
     }
 }

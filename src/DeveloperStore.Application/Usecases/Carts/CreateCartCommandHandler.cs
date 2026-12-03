@@ -1,47 +1,37 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
-using MediatR;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-internal sealed class CreateCartCommandHandler(ICartsRepository cartsRepository, ICartItemsRepository cartItemsRepository, IUnityOfWork unityOfWork) : IRequestHandler<CreateCartCommand, Result<CartsResponse>>
+public sealed class CreateCartCommandHandler(ICartsRepository cartsRepository, IUserRepository userRepository, IProductRepository productRepository, IUnityOfWork unityOfWork)
 {
     public async Task<Result<CartsResponse>> Handle(CreateCartCommand request, CancellationToken cancellationToken)
     {
-        var cartExists = await cartsRepository.GetCartByUserIdAsync(request.UserId, cancellationToken);
-
-        if (cartExists is not null)
+        if (await userRepository.GetUserByIdAsync(request.UserId, cancellationToken) is null)
+            return Result.Failure<CartsResponse>(DomainErrors.User.UserNotFound);
+        if (await cartsRepository.GetCartByUserIdAsync(request.UserId, cancellationToken) is not null)
             return Result.Failure<CartsResponse>(DomainErrors.Cart.CartExists);
 
-        var newCart = new Cart
+        var cartResult = Cart.Create(request.UserId, request.CreateDate);
+        if (cartResult.IsFailure) return Result.Failure<CartsResponse>(cartResult.Error);
+        var cart = cartResult.Value;
+        var items = new List<CartItem>();
+        foreach (var itemRequest in request.CartItems!)
         {
-            UserId = request.UserId,
-            CreateDate = request.CreateDate,
-            Active = true,
-        };
-
-        foreach (var cartItem in request.CartItems)
-        {
-            var newCartItem = new CartItem
-            {
-                Cart = newCart,
-                ProductId = cartItem.ProductId,
-                Quantity = cartItem.Quantity,
-                Price = cartItem.ItemPrice
-            };
-
-            await cartItemsRepository.CreateCartItemAsync(newCartItem, cancellationToken);
-
-            newCart.CartItems.Add(newCartItem);
+            if (await productRepository.GetProductByIdAsync(itemRequest.ProductId, cancellationToken) is null)
+                return Result.Failure<CartsResponse>(DomainErrors.Product.ProductNotFound);
+            var item = CartItem.Create(cart, itemRequest.ProductId, itemRequest.Quantity, itemRequest.ItemPrice);
+            if (item.IsFailure) return Result.Failure<CartsResponse>(item.Error);
+            items.Add(item.Value);
         }
-
+        if (items.Count == 0) return Result.Failure<CartsResponse>(CartErrors.ItemsRequired);
+        await cartsRepository.CreateCartAsync(cart, cancellationToken);
         await unityOfWork.SaveChangesAsync(cancellationToken);
-
-        var cartItemsResponse = newCart.CartItems.Select(ci => new CartItemsResponse(ci.CartId, ci.ProductId, ci.Quantity, ci.Price));
-
-        return Result.Success(new CartsResponse(newCart.Id, newCart.UserId, newCart.CreateDate, cartItemsResponse));
+        return Result.Success(ToResponse(cart));
     }
+
+    private static CartsResponse ToResponse(Cart cart) => new(cart.Id, cart.UserId, cart.CreateDate, cart.CartItems.Select(ci => new CartItemsResponse(ci.CartId, ci.ProductId, ci.Quantity, ci.Price)));
 }

@@ -1,12 +1,11 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
-using MediatR;
 
 namespace DeveloperStore.Application.Usecases.Users;
 
-internal sealed class DeleteUserCommandHandler(IUserRepository userRepository, IUnityOfWork unityOfWork) : IRequestHandler<DeleteUserCommand, Result<UserResponse>>
+public sealed class DeleteUserCommandHandler(IUserRepository userRepository, IUnityOfWork unityOfWork)
 {
     public async Task<Result<UserResponse>> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
     {

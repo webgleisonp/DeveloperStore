@@ -1,4 +1,4 @@
-﻿using Bogus;
+using Bogus;
 using DeveloperStore.Application.Usecases.Products;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
@@ -12,28 +12,21 @@ public class GetProductByIdQueryHandlerTests
 {
     private readonly IProductRepository _productRepository;
     private readonly GetProductByIdQueryHandler _handler;
-    private readonly Faker<Product> _faker;
+    private readonly Faker _faker;
 
     public GetProductByIdQueryHandlerTests()
     {
         _productRepository = Substitute.For<IProductRepository>();
         _handler = new GetProductByIdQueryHandler(_productRepository);
 
-        _faker = new Faker<Product>()
-            .RuleFor(p => p.Id, f => f.Random.Number())
-            .RuleFor(p => p.Title, f => f.Commerce.ProductName())
-            .RuleFor(p => p.Price, f => f.Random.Decimal(10, 1000))
-            .RuleFor(p => p.Description, f => f.Lorem.Paragraph())
-            .RuleFor(p => p.Category, f => f.Commerce.Categories(1)[0])
-            .RuleFor(p => p.Image, f => f.Image.PicsumUrl())
-            .RuleFor(p => p.Rating, f => new Rating(f.Random.Decimal(), f.Random.Number()));
+        _faker = new Faker();
     }
 
     [Fact]
     public async Task GetProductByIdQueryHandler_ShouldReturnProduct_WhenProductExists()
     {
         // Arrange
-        var existingProduct = _faker.Generate();
+        var existingProduct = TestEntityFactory.NewProduct();
         var query = new GetProductByIdQuery(existingProduct.Id);
 
         _productRepository.GetProductByIdAsync(query.Id, Arg.Any<CancellationToken>())
@@ -55,7 +48,7 @@ public class GetProductByIdQueryHandlerTests
     public async Task GetProductByIdQueryHandler_ShouldReturnFailure_WhenProductDoesNotExist()
     {
         // Arrange
-        var query = new GetProductByIdQuery(1);
+        var query = new GetProductByIdQuery(Guid.NewGuid());
 
         _productRepository.GetProductByIdAsync(query.Id, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Product>(default!));
@@ -74,7 +67,7 @@ public class GetProductByIdQueryHandlerTests
     public async Task GetProductByIdQueryHandler_ShouldThrowException_WhenRepositoryFails()
     {
         // Arrange
-        var query = new GetProductByIdQuery(1);
+        var query = new GetProductByIdQuery(Guid.NewGuid());
 
         _productRepository.GetProductByIdAsync(query.Id, Arg.Any<CancellationToken>())
             .Returns(Task.FromException<Product>(new Exception("Database error")));

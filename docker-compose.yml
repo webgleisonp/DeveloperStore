@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   api:
     container_name: developerstore-api
@@ -13,15 +11,17 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
       - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=developerstore;Username=postgres;Password=postgres
+      - Serilog__WriteTo__1__Args__serverUrl=http://seq:5341
     depends_on:
       - postgres
+      - seq
     networks:
       - developerstore-network
     restart: always
 
   postgres:
     container_name: developerstore-db
-    image: postgres:latest
+    image: postgres:17
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -48,9 +48,25 @@ services:
       - developerstore-network
     restart: always
 
+  seq:
+    container_name: developerstore-seq
+    image: datalust/seq:latest
+    environment:
+      ACCEPT_EULA: "Y"
+      SEQ_FIRSTRUN_NOAUTHENTICATION: "True"
+    ports:
+      - "127.0.0.1:8081:80"
+      - "127.0.0.1:5341:5341"
+    volumes:
+      - seq-data:/data
+    networks:
+      - developerstore-network
+    restart: always
+
 networks:
   developerstore-network:
     driver: bridge
 
 volumes:
-  postgres-data: 
+  postgres-data:
+  seq-data:

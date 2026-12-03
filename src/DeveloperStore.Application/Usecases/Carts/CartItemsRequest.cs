@@ -1,3 +1,3 @@
-﻿namespace DeveloperStore.Application.Usecases.Carts;
+namespace DeveloperStore.Application.Usecases.Carts;
 
-public sealed record CartItemsRequest(int ProductId, int Quantity, decimal ItemPrice);
+public sealed record CartItemsRequest(Guid ProductId, int Quantity, decimal ItemPrice);

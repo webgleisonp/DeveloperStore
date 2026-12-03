@@ -1,4 +1,4 @@
-﻿using Bogus;
+using Bogus;
 using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Application.Usecases.Products;
 using DeveloperStore.Domain.Abstractions.Repositories;
@@ -14,7 +14,7 @@ public class DeleteProductCommandHandlerTests
     private readonly IProductRepository _productRepository;
     private readonly IUnityOfWork _unitOfWork;
     private readonly DeleteProductCommandHandler _handler;
-    private readonly Faker<Product> _faker;
+    private readonly Faker _faker;
 
     public DeleteProductCommandHandlerTests()
     {
@@ -22,21 +22,14 @@ public class DeleteProductCommandHandlerTests
         _unitOfWork = Substitute.For<IUnityOfWork>();
         _handler = new DeleteProductCommandHandler(_productRepository, _unitOfWork);
 
-        _faker = new Faker<Product>()
-            .RuleFor(p => p.Id, f => f.Random.Number())
-            .RuleFor(p => p.Title, f => f.Commerce.ProductName())
-            .RuleFor(p => p.Price, f => f.Random.Decimal(10, 1000))
-            .RuleFor(p => p.Description, f => f.Lorem.Paragraph())
-            .RuleFor(p => p.Category, f => f.Commerce.Categories(1)[0])
-            .RuleFor(p => p.Image, f => f.Image.PicsumUrl())
-            .RuleFor(p => p.Rating, f => new Rating(f.Random.Decimal(), f.Random.Number()));
+        _faker = new Faker();
     }
 
     [Fact]
     public async Task DeleteProductCommandHandler_ShouldDeleteProduct_WhenProductExists()
     {
         // Arrange
-        var existingProduct = _faker.Generate();
+        var existingProduct = TestEntityFactory.NewProduct();
         var command = new DeleteProductCommand(existingProduct.Id);
 
         _productRepository.GetProductByIdAsync(command.Id, Arg.Any<CancellationToken>())
@@ -56,7 +49,7 @@ public class DeleteProductCommandHandlerTests
     public async Task DeleteProductCommandHandler_ShouldReturnFailure_WhenProductDoesNotExist()
     {
         // Arrange
-        var command = new DeleteProductCommand(1);
+        var command = new DeleteProductCommand(Guid.NewGuid());
 
         _productRepository.GetProductByIdAsync(command.Id, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Product>(default!));
@@ -76,7 +69,7 @@ public class DeleteProductCommandHandlerTests
     public async Task DeleteProductCommandHandler_ShouldThrowException_WhenRepositoryFails()
     {
         // Arrange
-        var existingProduct = _faker.Generate();
+        var existingProduct = TestEntityFactory.NewProduct();
         var command = new DeleteProductCommand(existingProduct.Id);
 
         _productRepository.GetProductByIdAsync(command.Id, Arg.Any<CancellationToken>())

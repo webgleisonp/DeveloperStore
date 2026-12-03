@@ -1,4 +1,4 @@
-ï»¿using DeveloperStore.Domain.Entities;
+using DeveloperStore.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace DeveloperStore.Infra.Data;
@@ -18,16 +18,16 @@ public sealed class DeveloperStoreDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
         
-        // Aplicar todas as configuraÃ§Ãµes de entidades do assembly atual
+        // Aplicar todas as configurações de entidades do assembly atual
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(DeveloperStoreDbContext).Assembly);
         
-        // Definir o schema padrÃ£o
+        // Definir o schema padrão
         modelBuilder.HasDefaultSchema("public");
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
-        // Configurar convenÃ§Ãµes globais
+        // Configurar convenções globais
         configurationBuilder
             .Properties<string>()
             .AreUnicode(false)

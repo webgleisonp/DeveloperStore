@@ -1,6 +1,5 @@
-﻿using DeveloperStore.Domain.Shared;
-using MediatR;
+using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Application.Usecases.Products;
 
-public sealed record GetProductByIdQuery(int Id) : IRequest<Result<ProductResponse>>;
+public sealed record GetProductByIdQuery(Guid Id);

@@ -1,4 +1,4 @@
-﻿using DeveloperStore.Domain.Abstractions.Repositories;
+using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,14 +18,14 @@ internal sealed class CartsRepository(DeveloperStoreDbContext dbContext) : ICart
         return Task.CompletedTask;
     }
 
-    public async Task<Cart> GetCartByIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<Cart> GetCartByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var data = await dbContext.Carts.SingleOrDefaultAsync(c => c.Id == id, cancellationToken);
 
         return data!;
     }
 
-    public async Task<Cart> GetCartByUserIdAsync(int userId, CancellationToken cancellationToken)
+    public async Task<Cart> GetCartByUserIdAsync(Guid userId, CancellationToken cancellationToken)
     {
         var data = await dbContext.Carts.SingleOrDefaultAsync(c => c.UserId == userId && c.Active, cancellationToken);
 

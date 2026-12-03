@@ -19,18 +19,15 @@ namespace DeveloperStore.Infra.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("public")
-                .HasAnnotation("ProductVersion", "9.0.1")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("DeveloperStore.Domain.Entities.Cart", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("Active")
                         .HasColumnType("boolean");
@@ -38,8 +35,8 @@ namespace DeveloperStore.Infra.Data.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -50,20 +47,17 @@ namespace DeveloperStore.Infra.Data.Migrations
 
             modelBuilder.Entity("DeveloperStore.Domain.Entities.CartItem", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CartId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("CartId")
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("numeric");
 
-                    b.Property<int>("ProductId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
@@ -79,11 +73,8 @@ namespace DeveloperStore.Infra.Data.Migrations
 
             modelBuilder.Entity("DeveloperStore.Domain.Entities.Product", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Category")
                         .IsRequired()
@@ -112,7 +103,7 @@ namespace DeveloperStore.Infra.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("character varying(50)");
 
-                    b.ComplexProperty<Dictionary<string, object>>("Rating", "DeveloperStore.Domain.Entities.Product.Rating#Rating", b1 =>
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Rating", "DeveloperStore.Domain.Entities.Product.Rating#Rating", b1 =>
                         {
                             b1.IsRequired();
 
@@ -132,11 +123,8 @@ namespace DeveloperStore.Infra.Data.Migrations
 
             modelBuilder.Entity("DeveloperStore.Domain.Entities.User", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -168,7 +156,7 @@ namespace DeveloperStore.Infra.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("character varying(20)");
 
-                    b.ComplexProperty<Dictionary<string, object>>("Address", "DeveloperStore.Domain.Entities.User.Address#Address", b1 =>
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Address", "DeveloperStore.Domain.Entities.User.Address#Address", b1 =>
                         {
                             b1.IsRequired();
 
@@ -210,7 +198,7 @@ namespace DeveloperStore.Infra.Data.Migrations
                                 .HasColumnName("Street");
                         });
 
-                    b.ComplexProperty<Dictionary<string, object>>("Name", "DeveloperStore.Domain.Entities.User.Name#Name", b1 =>
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Name", "DeveloperStore.Domain.Entities.User.Name#Name", b1 =>
                         {
                             b1.IsRequired();
 

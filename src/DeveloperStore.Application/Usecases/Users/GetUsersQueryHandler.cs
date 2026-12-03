@@ -1,13 +1,12 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
-using MediatR;
 
 namespace DeveloperStore.Application.Usecases.Users;
 
-internal sealed class GetUsersQueryHandler(IUserRepository userRepository) : IRequestHandler<GetUsersQuery, PaginatedResult<IEnumerable<UserResponse>>>, IPagedResultHandler<User>
+public sealed class GetUsersQueryHandler(IUserRepository userRepository) : IPagedResultHandler<User>
 {
     public async Task<PaginatedResult<IEnumerable<UserResponse>>> Handle(
         GetUsersQuery request,
@@ -47,7 +46,7 @@ internal sealed class GetUsersQueryHandler(IUserRepository userRepository) : IRe
                 }
             }
 
-            users = (orderedResult is not null || orderedResult.Count() == 0) ? orderedResult.AsEnumerable() : users;
+            users = orderedResult is not null ? orderedResult : users;
         }
 
         var totalItems = users.Count();

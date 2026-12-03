@@ -1,4 +1,4 @@
-﻿using Bogus;
+using Bogus;
 using DeveloperStore.Application.Usecases.Users;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
@@ -13,30 +13,21 @@ public class GetUsersQueryHandlerTests
 {
     private readonly IUserRepository _userRepository;
     private readonly GetUsersQueryHandler _handler;
-    private readonly Faker<User> _faker;
+    private readonly Faker _faker;
 
     public GetUsersQueryHandlerTests()
     {
         _userRepository = Substitute.For<IUserRepository>();
         _handler = new GetUsersQueryHandler(_userRepository);
 
-        _faker = new Faker<User>()
-            .RuleFor(u => u.Id, f => f.Random.Number())
-            .RuleFor(u => u.Email, f => f.Internet.Email())
-            .RuleFor(u => u.UserName, f => f.Internet.UserName())
-            .RuleFor(u => u.Password, f => f.Internet.Password())
-            .RuleFor(u => u.Name, f => new Name(f.Name.FirstName(), f.Name.LastName()))
-            .RuleFor(u => u.Address, f => new Address(f.Address.City(), f.Address.StreetName(), 200, f.Address.ZipCode(), f.Address.Latitude().ToString("F2"), f.Address.Longitude().ToString("F2")))
-            .RuleFor(u => u.Phone, f => f.Phone.PhoneNumber())
-            .RuleFor(u => u.Status, f => f.PickRandom<Status>())
-            .RuleFor(u => u.Role, f => f.PickRandom<Role>());
+        _faker = new Faker();
     }
 
     [Fact]
     public async Task GetUsersQueryHandler_ShouldReturnPaginatedUsers_WhenUsersExist()
     {
         // Arrange
-        var users = _faker.Generate(10);
+        var users = Enumerable.Range(0, 10).Select(_ => TestEntityFactory.NewUser()).ToList();
         var query = new GetUsersQuery(1, 5);
 
         _userRepository.GetUsersAsync(Arg.Any<CancellationToken>())
@@ -72,7 +63,7 @@ public class GetUsersQueryHandlerTests
     public async Task GetUsersQueryHandler_ShouldReturnFailure_WhenPageIsZero()
     {
         // Arrange
-        var users = _faker.Generate(10);
+        var users = Enumerable.Range(0, 10).Select(_ => TestEntityFactory.NewUser()).ToList();
         var query = new GetUsersQuery(0, 5);
 
         _userRepository.GetUsersAsync(Arg.Any<CancellationToken>())
@@ -90,7 +81,7 @@ public class GetUsersQueryHandlerTests
     public async Task GetUsersQueryHandler_ShouldReturnFailure_WhenPageSizeIsZero()
     {
         // Arrange
-        var users = _faker.Generate(10);
+        var users = Enumerable.Range(0, 10).Select(_ => TestEntityFactory.NewUser()).ToList();
         var query = new GetUsersQuery(1, 0);
 
         _userRepository.GetUsersAsync(Arg.Any<CancellationToken>())
@@ -108,7 +99,7 @@ public class GetUsersQueryHandlerTests
     public async Task GetUsersQueryHandler_ShouldReturnFailure_WhenPageExceedsTotalPages()
     {
         // Arrange
-        var users = _faker.Generate(3);
+        var users = Enumerable.Range(0, 3).Select(_ => TestEntityFactory.NewUser()).ToList();
         _userRepository.GetUsersAsync(Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(users.AsEnumerable()));
 
@@ -126,7 +117,7 @@ public class GetUsersQueryHandlerTests
     public async Task GetUsersQueryHandler_ShouldReturnOrderedUsers_WhenOrderIsProvided()
     {
         // Arrange
-        var users = _faker.Generate(5).OrderBy(u => u.Name.FirstName).ToList();
+        var users = Enumerable.Range(0, 5).Select(_ => TestEntityFactory.NewUser()).ToList().OrderBy(u => u.Name.FirstName).ToList();
         _userRepository.GetUsersAsync(Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(users.AsEnumerable()));
 

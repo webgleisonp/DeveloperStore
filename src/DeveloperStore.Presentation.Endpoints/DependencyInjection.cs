@@ -1,4 +1,4 @@
-﻿using DeveloperStore.Presentation.Endpoints.Abstractions;
+using DeveloperStore.Presentation.Endpoints.Abstractions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;

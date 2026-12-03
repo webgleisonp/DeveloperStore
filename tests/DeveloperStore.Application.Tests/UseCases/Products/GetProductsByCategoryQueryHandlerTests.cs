@@ -1,4 +1,4 @@
-﻿using Bogus;
+using Bogus;
 using DeveloperStore.Application.Usecases.Products;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
@@ -12,21 +12,14 @@ public class GetProductsByCategoryQueryHandlerTests
 {
     private readonly IProductRepository _productRepository;
     private readonly GetProductsByCategoryQueryHandler _handler;
-    private readonly Faker<Product> _faker;
+    private readonly Faker _faker;
 
     public GetProductsByCategoryQueryHandlerTests()
     {
         _productRepository = Substitute.For<IProductRepository>();
         _handler = new GetProductsByCategoryQueryHandler(_productRepository);
 
-        _faker = new Faker<Product>()
-            .RuleFor(p => p.Id, f => f.Random.Number())
-            .RuleFor(p => p.Title, f => f.Commerce.ProductName())
-            .RuleFor(p => p.Price, f => f.Random.Decimal(10, 1000))
-            .RuleFor(p => p.Description, f => f.Lorem.Paragraph())
-            .RuleFor(p => p.Category, f => f.Commerce.Categories(1)[0])
-            .RuleFor(p => p.Image, f => f.Image.PicsumUrl())
-            .RuleFor(p => p.Rating, f => new Rating(f.Random.Decimal(), f.Random.Number()));
+        _faker = new Faker();
     }
 
     [Fact]
@@ -34,7 +27,7 @@ public class GetProductsByCategoryQueryHandlerTests
     {
         // Arrange
         var category = "Electronics";
-        var products = _faker.Generate(3).Select(p => { p.Category = category; return p; });
+        var products = Enumerable.Range(0, 3).Select(_ => TestEntityFactory.NewProduct(category: category)).ToList();
         var query = new GetProductsByCategoryQuery(category);
 
         _productRepository.GetProductsByCategoryAsync(category, Arg.Any<CancellationToken>())
@@ -49,6 +42,45 @@ public class GetProductsByCategoryQueryHandlerTests
         Assert.Equal(3, result.Value.Count());
 
         await _productRepository.Received(1).GetProductsByCategoryAsync(category, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetProductsByCategoryQueryHandler_ShouldPaginateProducts()
+    {
+        var category = "Electronics";
+        var products = Enumerable.Range(0, 25)
+            .Select(_ => TestEntityFactory.NewProduct(category: category))
+            .ToList();
+        var query = new GetProductsByCategoryQuery(category, Page: 2, PageSize: 10);
+
+        _productRepository.GetProductsByCategoryAsync(category, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IEnumerable<Product>>(products));
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(25, result.TotalRecords);
+        Assert.Equal(2, result.PageNumber);
+        Assert.Equal(10, result.PageSize);
+        Assert.Equal(10, result.Value.Count());
+    }
+
+    [Fact]
+    public async Task GetProductsByCategoryQueryHandler_ShouldRejectInvalidPageSize()
+    {
+        var category = "Electronics";
+        var products = Enumerable.Range(0, 2)
+            .Select(_ => TestEntityFactory.NewProduct(category: category))
+            .ToList();
+        var query = new GetProductsByCategoryQuery(category, Page: 1, PageSize: 0);
+
+        _productRepository.GetProductsByCategoryAsync(category, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IEnumerable<Product>>(products));
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(DomainErrors.Pagination.InvalidPageSize, result.Error);
     }
 
     [Fact]

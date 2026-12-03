@@ -1,6 +1,5 @@
-﻿using DeveloperStore.Domain.Shared;
-using MediatR;
+using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Application.Usecases.Products;
 
-public sealed record GetProductsCategoriesQuery : IRequest<Result<IEnumerable<string>>>;
+public sealed record GetProductsCategoriesQuery(int? Page = null, int? PageSize = null);

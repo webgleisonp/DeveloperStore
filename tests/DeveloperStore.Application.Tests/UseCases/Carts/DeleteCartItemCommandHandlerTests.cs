@@ -1,4 +1,3 @@
-﻿using Bogus;
 using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Application.Usecases.Carts;
 using DeveloperStore.Domain.Abstractions.Repositories;
@@ -8,81 +7,43 @@ using NSubstitute;
 
 namespace DeveloperStore.Application.Tests.UseCases.Carts;
 
-public class DeleteCartItemCommandHandlerTests
+public sealed class DeleteCartItemCommandHandlerTests
 {
-    private readonly ICartItemsRepository _cartItemsRepository;
-    private readonly IUnityOfWork _unitOfWork;
+    private readonly ICartsRepository _carts = Substitute.For<ICartsRepository>();
+    private readonly ICartItemsRepository _items = Substitute.For<ICartItemsRepository>();
+    private readonly IUnityOfWork _unitOfWork = Substitute.For<IUnityOfWork>();
     private readonly DeleteCartItemCommandHandler _handler;
-    private readonly Faker _faker;
 
-    public DeleteCartItemCommandHandlerTests()
-    {
-        _cartItemsRepository = Substitute.For<ICartItemsRepository>();
-        _unitOfWork = Substitute.For<IUnityOfWork>();
-        _handler = new DeleteCartItemCommandHandler(_cartItemsRepository, _unitOfWork);
-        _faker = new Faker();
-    }
+    public DeleteCartItemCommandHandlerTests() => _handler = new(_carts, _items, _unitOfWork);
 
     [Fact]
-    public async Task DeleteCartItemCommandHandler_Should_Delete_CartItem_When_It_Exists()
+    public async Task Deletes_existing_cart_item_after_cart_check()
     {
-        // Arrange
-        var cartId = _faker.Random.Number();
-        var cartItemId = _faker.Random.Number();
-        var existingCartItem = new CartItem { Id = cartItemId, CartId = cartId, ProductId = _faker.Random.Number(), Quantity = 2 };
-        var command = new DeleteCartItemCommand(cartId, cartItemId);
-
-        _cartItemsRepository.GetItemByIdAsync(cartItemId, Arg.Any<CancellationToken>()).Returns(existingCartItem);
-
-        // Act
-        var result = await _handler.Handle(command, CancellationToken.None);
-
-        // Assert
+        var cart = TestEntityFactory.NewCart();
+        var item = TestEntityFactory.NewCartItem(cart.Id);
+        _carts.GetCartByIdAsync(cart.Id, Arg.Any<CancellationToken>()).Returns(cart);
+        _items.GetItemByIdAsync(item.Id, Arg.Any<CancellationToken>()).Returns(item);
+        var result = await _handler.Handle(new(cart.Id, item.Id), CancellationToken.None);
         Assert.True(result.IsSuccess);
-
-        await _cartItemsRepository.Received(1).DeleteCartItemAsync(existingCartItem, Arg.Any<CancellationToken>());
+        await _items.Received(1).DeleteCartItemAsync(item, Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task DeleteCartItemCommandHandler_Should_Return_Failure_When_CartItem_Does_Not_Exist()
+    public async Task Returns_failure_when_cart_is_missing()
     {
-        // Arrange
-        var cartId = _faker.Random.Number();
-        var cartItemId = _faker.Random.Number();
-        var command = new DeleteCartItemCommand(cartId, cartItemId);
+        var result = await _handler.Handle(new(Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
+        Assert.Equal(DomainErrors.Cart.CartNotFound, result.Error);
+    }
 
-        _cartItemsRepository.GetItemByIdAsync(cartItemId, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<CartItem>(default!));
-
-        // Act
-        var result = await _handler.Handle(command, CancellationToken.None);
-
-        // Assert
-        Assert.False(result.IsSuccess);
+    [Fact]
+    public async Task Returns_failure_when_item_is_missing()
+    {
+        var cart = TestEntityFactory.NewCart();
+        _carts.GetCartByIdAsync(cart.Id, Arg.Any<CancellationToken>()).Returns(cart);
+        var itemId = Guid.NewGuid();
+        _items.GetItemByIdAsync(itemId, Arg.Any<CancellationToken>()).Returns((CartItem)null!);
+        var result = await _handler.Handle(new(cart.Id, itemId), CancellationToken.None);
         Assert.Equal(DomainErrors.CartItem.CartItemNotFound, result.Error);
-
-        await _cartItemsRepository.DidNotReceive().DeleteCartItemAsync(Arg.Any<CartItem>(), Arg.Any<CancellationToken>());
-        await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task DeleteCartItemCommandHandler_Should_Call_Repositories_Correctly()
-    {
-        // Arrange
-        var cartId = _faker.Random.Number();
-        var cartItemId = _faker.Random.Number();
-        var existingCartItem = new CartItem { Id = cartItemId, CartId = cartId, ProductId = _faker.Random.Number(), Quantity = 2 };
-        var command = new DeleteCartItemCommand(cartId, cartItemId);
-
-        _cartItemsRepository.GetItemByIdAsync(cartItemId, Arg.Any<CancellationToken>()).Returns(existingCartItem);
-
-        // Act
-        await _handler.Handle(command, CancellationToken.None);
-
-        // Assert
-        await _cartItemsRepository.Received(1).GetItemByIdAsync(cartItemId, Arg.Any<CancellationToken>());
-        await _cartItemsRepository.Received(1).DeleteCartItemAsync(existingCartItem, Arg.Any<CancellationToken>());
-        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 }

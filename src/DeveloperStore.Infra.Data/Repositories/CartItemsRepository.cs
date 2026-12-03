@@ -1,4 +1,4 @@
-﻿using DeveloperStore.Domain.Abstractions.Repositories;
+using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,7 +18,7 @@ internal sealed class CartItemsRepository(DeveloperStoreDbContext dbContext) : I
         return Task.CompletedTask;
     }
 
-    public async Task<CartItem> GetCartItemByProductIdAsync(int cartId, int productId, CancellationToken cancellationToken)
+    public async Task<CartItem> GetCartItemByProductIdAsync(Guid cartId, Guid productId, CancellationToken cancellationToken)
     {
         var data = await dbContext.CartItems.SingleOrDefaultAsync(x => x.CartId == cartId && x.ProductId == productId, cancellationToken);
 
@@ -32,14 +32,14 @@ internal sealed class CartItemsRepository(DeveloperStoreDbContext dbContext) : I
         return data!;
     }
 
-    public async Task<CartItem> GetItemByIdAsync(int cartItemId, CancellationToken cancellation)
+    public async Task<CartItem> GetItemByIdAsync(Guid cartItemId, CancellationToken cancellation)
     {
         var data = await dbContext.CartItems.SingleOrDefaultAsync(ci => ci.Id == cartItemId, cancellation);
 
         return data!;
     }
 
-    public async Task<IEnumerable<CartItem>> GetItemsByCartIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<IEnumerable<CartItem>> GetItemsByCartIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var data = await dbContext.CartItems.Where(ci => ci.CartId == id).ToListAsync(cancellationToken);
 

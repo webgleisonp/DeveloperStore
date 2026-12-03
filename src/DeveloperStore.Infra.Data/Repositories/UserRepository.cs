@@ -1,4 +1,4 @@
-﻿using DeveloperStore.Domain.Abstractions.Repositories;
+using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,7 +25,7 @@ internal sealed class UserRepository(DeveloperStoreDbContext dbContext) : IUserR
         return data!;
     }
 
-    public async Task<User> GetUserByIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<User> GetUserByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var data = await dbContext.Users.SingleOrDefaultAsync(u => u.Id == id, cancellationToken);
 

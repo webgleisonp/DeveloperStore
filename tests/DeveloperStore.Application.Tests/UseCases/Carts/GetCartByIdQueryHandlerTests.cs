@@ -26,15 +26,14 @@ public class GetCartByIdQueryHandlerTests
     public async Task GetCartByIdQueryHandler_Should_Return_Cart_When_It_Exists()
     {
         // Arrange
-        var cartId = _faker.Random.Number();
-        var userId = _faker.Random.Number();
+        var userId = Guid.NewGuid();
+        var cart = TestEntityFactory.NewCart(userId);
+        var cartId = cart.Id;
         var createDate = DateTime.Now;
-
-        var cart = new Cart { Id = cartId, UserId = userId, CreateDate = createDate, Active = true };
         var cartItems = new List<CartItem>
         {
-            new CartItem { Id = _faker.Random.Number(), CartId = cartId, ProductId = _faker.Random.Number(), Quantity = 2, Price = _faker.Random.Decimal(10, 100) },
-            new CartItem { Id = _faker.Random.Number(), CartId = cartId, ProductId = _faker.Random.Number(), Quantity = 1, Price = _faker.Random.Decimal(10, 100) }
+            TestEntityFactory.NewCartItem(cartId, quantity: 2, price: 30m),
+            TestEntityFactory.NewCartItem(cartId, quantity: 1, price: 40m)
         };
 
         var query = new GetCartByIdQuery(cartId);
@@ -60,7 +59,7 @@ public class GetCartByIdQueryHandlerTests
     public async Task GetCartByIdQueryHandler_Should_Return_Failure_When_Cart_Does_Not_Exist()
     {
         // Arrange
-        var cartId = _faker.Random.Number();
+        var cartId = Guid.NewGuid();
         var query = new GetCartByIdQuery(cartId);
 
         _cartsRepository.GetCartByIdAsync(cartId, Arg.Any<CancellationToken>())
@@ -81,8 +80,8 @@ public class GetCartByIdQueryHandlerTests
     public async Task GetCartByIdQueryHandler_Should_Call_Repositories_Correctly()
     {
         // Arrange
-        var cartId = _faker.Random.Number();
-        var cart = new Cart { Id = cartId, UserId = _faker.Random.Number(), CreateDate = _faker.Date.Past(), Active = true };
+        var cart = TestEntityFactory.NewCart();
+        var cartId = cart.Id;
         var cartItems = new List<CartItem>();
 
         var query = new GetCartByIdQuery(cartId);

@@ -1,7 +1,8 @@
-﻿using DeveloperStore.Application.Usecases.Users;
+using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Usecases.Users;
 using DeveloperStore.Domain.Shared;
 using DeveloperStore.Presentation.Endpoints.Abstractions;
-using MediatR;
+using DeveloperStore.Presentation.Endpoints.Requests;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -57,14 +58,13 @@ internal sealed class MapUsersEndpoint : IEndpointMap
             .MapToApiVersion(1);
     }
 
-    public async Task<IResult> GetUsersAsync(ISender sender,
-        [FromQuery] int? page,
-        [FromQuery] int? pageSize,
+    public async Task<IResult> GetUsersAsync(GetUsersQueryHandler handler,
+        [AsParameters] PaginationRequestDto pagination,
         [FromQuery] string? order,
         CancellationToken cancellationToken)
     {
-        var query = new GetUsersQuery(page, pageSize, order);
-        var result = await sender.Send(query, cancellationToken);
+        var query = new GetUsersQuery(pagination.Page, pagination.PageSize, order);
+        var result = await handler.Handle(query, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);
@@ -75,12 +75,12 @@ internal sealed class MapUsersEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> GetUserByIdAsync(ISender sender,
-        [FromRoute] int id,
+    public async Task<IResult> GetUserByIdAsync(GetUserByIdQueryHandler handler,
+        [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var query = new GetUserByIdQuery(id);
-        var result = await sender.Send(query, cancellationToken);
+        var result = await handler.Handle(query, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);
@@ -91,7 +91,7 @@ internal sealed class MapUsersEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> CreateUserAsync(ISender sender,
+    public async Task<IResult> CreateUserAsync(ICommandExecutor executor, CreateUserCommandHandler handler,
         [FromBody] UserRequest request,
         CancellationToken cancellationToken)
     {
@@ -105,7 +105,7 @@ internal sealed class MapUsersEndpoint : IEndpointMap
             request.Status,
             request.Role);
 
-        var result = await sender.Send(command, cancellationToken);
+        var result = await executor.ExecuteAsync(command, handler.Handle, cancellationToken);
 
         if (result.IsSuccess)
             return Results.Created("/products", result);
@@ -113,13 +113,13 @@ internal sealed class MapUsersEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> UpdateUserAsync(ISender sender,
-        [FromRoute] int id,
+    public async Task<IResult> UpdateUserAsync(ICommandExecutor executor, UpdateUserCommandHandler handler,
+        [FromRoute] Guid id,
         [FromBody] UserRequest request,
         CancellationToken cancellationToken)
     {
         var command = new UpdateUserCommand(id, request.Email, request.UserName, request.Password, request.Name, request.Address, request.Phone, request.Status, request.Role);
-        var result = await sender.Send(command, cancellationToken);
+        var result = await executor.ExecuteAsync(command, handler.Handle, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);
@@ -130,12 +130,12 @@ internal sealed class MapUsersEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> DeleteUserAsync(ISender sender,
-        [FromRoute] int id,
+    public async Task<IResult> DeleteUserAsync(ICommandExecutor executor, DeleteUserCommandHandler handler,
+        [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var command = new DeleteUserCommand(id);
-        var result = await sender.Send(command, cancellationToken);
+        var result = await executor.ExecuteAsync(command, handler.Handle, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);

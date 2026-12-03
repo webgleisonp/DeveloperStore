@@ -1,4 +1,4 @@
-﻿using Bogus;
+using Bogus;
 using DeveloperStore.Application.Usecases.Products;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
@@ -12,28 +12,21 @@ public class GetProductsQueryHandlerTests
 {
     private readonly IProductRepository _productRepository;
     private readonly GetProductsQueryHandler _handler;
-    private readonly Faker<Product> _faker;
+    private readonly Faker _faker;
 
     public GetProductsQueryHandlerTests()
     {
         _productRepository = Substitute.For<IProductRepository>();
         _handler = new GetProductsQueryHandler(_productRepository);
 
-        _faker = new Faker<Product>()
-            .RuleFor(p => p.Id, f => f.Random.Number())
-            .RuleFor(p => p.Title, f => f.Commerce.ProductName())
-            .RuleFor(p => p.Price, f => f.Random.Decimal(10, 1000))
-            .RuleFor(p => p.Description, f => f.Lorem.Paragraph())
-            .RuleFor(p => p.Category, f => f.Commerce.Categories(1)[0])
-            .RuleFor(p => p.Image, f => f.Image.PicsumUrl())
-            .RuleFor(p => p.Rating, f => new Rating(f.Random.Decimal(), f.Random.Number()));
+        _faker = new Faker();
     }
 
     [Fact]
     public async Task GetProductsQueryHandler_ShouldReturnSuccess_WhenProductsExist()
     {
         // Arrange
-        var products = _faker.Generate(5);
+        var products = Enumerable.Range(0, 5).Select(_ => TestEntityFactory.NewProduct()).ToList();
         var query = new GetProductsQuery();
 
         _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())
@@ -86,7 +79,7 @@ public class GetProductsQueryHandlerTests
     public async Task GetProductsQueryHandler_ShouldOrderProductsByPriceAsc()
     {
         // Arrange
-        var products = _faker.Generate(5);
+        var products = Enumerable.Range(0, 5).Select(_ => TestEntityFactory.NewProduct()).ToList();
         var query = new GetProductsQuery(1, 5, "price asc");
 
         _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())
@@ -104,7 +97,7 @@ public class GetProductsQueryHandlerTests
     public async Task GetProductsQueryHandler_ShouldOrderProductsByPriceDesc()
     {
         // Arrange
-        var products = _faker.Generate(5);
+        var products = Enumerable.Range(0, 5).Select(_ => TestEntityFactory.NewProduct()).ToList();
         var query = new GetProductsQuery(1, 5, "price desc");
 
         _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())
@@ -122,7 +115,7 @@ public class GetProductsQueryHandlerTests
     public async Task GetProductsQueryHandler_ShouldReturnFailure_WhenPageSizeIsZero()
     {
         // Arrange
-        var products = _faker.Generate(5);
+        var products = Enumerable.Range(0, 5).Select(_ => TestEntityFactory.NewProduct()).ToList();
         var query = new GetProductsQuery(1, 0);
 
         _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())
@@ -140,7 +133,7 @@ public class GetProductsQueryHandlerTests
     public async Task GetProductsQueryHandler_ShouldReturnFailure_WhenPageExceedsLimit()
     {
         // Arrange
-        var products = _faker.Generate(5);
+        var products = Enumerable.Range(0, 5).Select(_ => TestEntityFactory.NewProduct()).ToList();
         var query = new GetProductsQuery(10, 2);
 
         _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())

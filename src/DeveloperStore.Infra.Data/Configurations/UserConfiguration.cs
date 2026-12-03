@@ -10,9 +10,7 @@ internal class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.ToTable("users");
         
-        builder.Property(u => u.Id)
-            .ValueGeneratedOnAdd()
-            .UseIdentityColumn();
+        builder.Property(u => u.Id).ValueGeneratedNever();
 
         builder.HasKey(u => u.Id);
 

@@ -19,17 +19,13 @@ public class AuthCommandHandlerTests
         _handler = new AuthCommandHandler(_userRepository, _jwtProvider);
     }
 
-    private static Faker<User> UserFaker =>
-        new Faker<User>()
-            .RuleFor(u => u.Id, f => f.Random.Int(1, 1000))
-            .RuleFor(u => u.UserName, f => f.Internet.UserName())
-            .RuleFor(u => u.Password, f => f.Internet.Password());
+    private static User UserFaker => TestEntityFactory.NewUser();
 
     [Fact]
     public async Task AuthCommandHandler_ShouldReturnToken_WhenCredentialsAreValid()
     {
         // Arrange
-        var fakeUser = UserFaker.Generate();
+        var fakeUser = UserFaker;
         var fakeToken = "fake-jwt-token";
 
         _userRepository.GetUserByUserNameAndPasswordAsync(fakeUser.UserName, fakeUser.Password, Arg.Any<CancellationToken>())

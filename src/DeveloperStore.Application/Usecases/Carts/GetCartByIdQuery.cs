@@ -1,6 +1,5 @@
-﻿using DeveloperStore.Domain.Shared;
-using MediatR;
+using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-public sealed record GetCartByIdQuery(int Id) : IRequest<Result<CartsResponse>>;
+public sealed record GetCartByIdQuery(Guid Id);

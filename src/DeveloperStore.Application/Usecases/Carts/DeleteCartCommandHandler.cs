@@ -1,12 +1,11 @@
-﻿using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
-using MediatR;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-internal sealed class DeleteCartCommandHandler(ICartsRepository cartsRepository, IUnityOfWork unityOfWork) : IRequestHandler<DeleteCartCommand, Result>
+public sealed class DeleteCartCommandHandler(ICartsRepository cartsRepository, IUnityOfWork unityOfWork)
 {
     public async Task<Result> Handle(DeleteCartCommand request, CancellationToken cancellationToken)
     {

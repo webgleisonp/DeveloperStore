@@ -1,6 +1,5 @@
-﻿using DeveloperStore.Application.Behaviors;
-using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using DeveloperStore.Application.Abstractions;
 
 namespace DeveloperStore.Application;
 
@@ -8,16 +7,14 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddMediatR(conf =>
+        var applicationAssembly = ApplicationAssembly.Get();
+        foreach (var handler in applicationAssembly.DefinedTypes
+                     .Where(type => type is { IsAbstract: false, IsInterface: false } && type.Name.EndsWith("Handler", StringComparison.Ordinal)))
         {
-            conf.RegisterServicesFromAssembly(ApplicationAssembly.Get());
+            services.AddTransient(handler.AsType());
+        }
 
-            conf.AddOpenBehavior(typeof(ValidationBehavior<,>));
-        });
-
-        // Registra todos os validadores do assembly
-        services.AddValidatorsFromAssembly(ApplicationAssembly.Get());
-
+        services.AddTransient<ICommandExecutor, CommandExecutor>();
         return services;
     }
 }

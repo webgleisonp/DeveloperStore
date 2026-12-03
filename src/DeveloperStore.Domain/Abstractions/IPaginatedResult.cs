@@ -1,4 +1,4 @@
-﻿namespace DeveloperStore.Domain.Abstractions;
+namespace DeveloperStore.Domain.Abstractions;
 
 internal interface IPaginatedResult
 {

@@ -1,4 +1,4 @@
-﻿using DeveloperStore.Domain.Shared;
+using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Domain.Errors;
 
@@ -40,6 +40,11 @@ public static class DomainErrors
         public static Error ProductNotFound => new("404", "Product not found");
 
         public static Error ProductExists => new("400", "Product exists");
+    }
+
+    public static class Request
+    {
+        public static Error IdRequired => new("400", "Id is required.");
     }
 
     public static class Pagination
