@@ -1,6 +1,6 @@
 using Serilog.Context;
 
-namespace DeveloperStore.Presentation.Api.Middleware;
+namespace DeveloperStore.Presentation.Api.Middlewares;
 
 public sealed class CorrelationIdMiddleware(RequestDelegate next)
 {

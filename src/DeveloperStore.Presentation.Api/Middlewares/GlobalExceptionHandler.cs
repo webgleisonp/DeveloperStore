@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace DeveloperStore.Presentation.Api.ExceptionHandling;
+namespace DeveloperStore.Presentation.Api.Middlewares;
 
 public sealed class GlobalExceptionHandler(
     ILogger<GlobalExceptionHandler> logger,

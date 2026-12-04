@@ -20,6 +20,7 @@ internal sealed class MapCartsEndpoint : IEndpointMap
             .Produces<PaginatedResult<IEnumerable<CartsResponse>>>(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status500InternalServerError)
             .WithTags("Carts")
+            .RequireAuthorization()
             .MapToApiVersion(1);
 
         app.MapGet("carts/{id}", GetCartByIdAsync)
@@ -28,6 +29,7 @@ internal sealed class MapCartsEndpoint : IEndpointMap
             .Produces<PaginatedResult<IEnumerable<CartsResponse>>>(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status500InternalServerError)
             .WithTags("Carts")
+            .RequireAuthorization()
             .MapToApiVersion(1);
 
         app.MapPost("carts", CreateCartAsync)
@@ -35,6 +37,7 @@ internal sealed class MapCartsEndpoint : IEndpointMap
             .Produces<Result<IEnumerable<CartsResponse>>>(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status500InternalServerError)
             .WithTags("Carts")
+            .RequireAuthorization()
             .MapToApiVersion(1);
 
         app.MapPut("carts/{id}/cart-items", AddItemToCartAsync)
@@ -43,6 +46,7 @@ internal sealed class MapCartsEndpoint : IEndpointMap
             .Produces<PaginatedResult<IEnumerable<CartsResponse>>>(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status500InternalServerError)
             .WithTags("Carts")
+            .RequireAuthorization()
             .MapToApiVersion(1);
 
         app.MapDelete("carts/{id}", DeleteCartAsync)
@@ -51,6 +55,7 @@ internal sealed class MapCartsEndpoint : IEndpointMap
             .Produces<PaginatedResult<IEnumerable<CartsResponse>>>(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status500InternalServerError)
             .WithTags("Carts")
+            .RequireAuthorization()
             .MapToApiVersion(1);
 
         app.MapDelete("carts/{id}/cart-items/{itemId}", DeleteCartItemAsync)
@@ -59,6 +64,7 @@ internal sealed class MapCartsEndpoint : IEndpointMap
             .Produces<PaginatedResult<IEnumerable<CartsResponse>>>(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status500InternalServerError)
             .WithTags("Carts")
+            .RequireAuthorization()
             .MapToApiVersion(1);
     }
 
