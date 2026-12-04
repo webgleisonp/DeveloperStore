@@ -10,27 +10,25 @@ namespace DeveloperStore.Application.Tests.UseCases.Carts;
 public sealed class CreateCartCommandHandlerTests
 {
     private readonly ICartsRepository _carts = Substitute.For<ICartsRepository>();
-    private readonly IUserRepository _users = Substitute.For<IUserRepository>();
     private readonly IProductRepository _products = Substitute.For<IProductRepository>();
     private readonly IUnityOfWork _unitOfWork = Substitute.For<IUnityOfWork>();
     private readonly CreateCartCommandHandler _handler;
 
-    public CreateCartCommandHandlerTests() => _handler = new(_carts, _users, _products, _unitOfWork);
+    public CreateCartCommandHandlerTests() => _handler = new(_carts, _products, _unitOfWork);
 
     [Fact]
     public async Task Creates_cart_and_items_when_references_exist()
     {
-        var user = TestEntityFactory.NewUser();
+        var userId = Guid.NewGuid();
         var product = TestEntityFactory.NewProduct();
         var requestItems = new[] { new CartItemsRequest(product.Id, 2, 50m) };
-        _users.GetUserByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
-        _carts.GetCartByUserIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns((Cart)null!);
+        _carts.GetCartByUserIdAsync(userId, Arg.Any<CancellationToken>()).Returns((Cart)null!);
         _products.GetProductByIdAsync(product.Id, Arg.Any<CancellationToken>()).Returns(product);
 
-        var result = await _handler.Handle(new(user.Id, DateTime.UtcNow, requestItems), CancellationToken.None);
+        var result = await _handler.Handle(new(userId, DateTime.UtcNow, requestItems), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(user.Id, result.Value.UserId);
+        Assert.Equal(userId, result.Value.UserId);
         Assert.Single(result.Value.CartItems);
         await _carts.Received(1).CreateCartAsync(Arg.Any<Cart>(), Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
@@ -39,19 +37,12 @@ public sealed class CreateCartCommandHandlerTests
     [Fact]
     public async Task Returns_failure_when_active_cart_exists()
     {
-        var user = TestEntityFactory.NewUser();
-        _users.GetUserByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
-        _carts.GetCartByUserIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(TestEntityFactory.NewCart(user.Id));
+        var userId = Guid.NewGuid();
+        _carts.GetCartByUserIdAsync(userId, Arg.Any<CancellationToken>()).Returns(TestEntityFactory.NewCart(userId));
 
-        var result = await _handler.Handle(new(user.Id, DateTime.UtcNow, []), CancellationToken.None);
+        var result = await _handler.Handle(new(userId, DateTime.UtcNow, []), CancellationToken.None);
 
         Assert.Equal(DomainErrors.Cart.CartExists, result.Error);
     }
 
-    [Fact]
-    public async Task Returns_failure_when_user_is_missing()
-    {
-        var result = await _handler.Handle(new(Guid.NewGuid(), DateTime.UtcNow, []), CancellationToken.None);
-        Assert.Equal(DomainErrors.User.UserNotFound, result.Error);
-    }
 }

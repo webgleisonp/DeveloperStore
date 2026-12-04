@@ -63,6 +63,32 @@ services:
       - developerstore-network
     restart: always
 
+  keycloak:
+    container_name: developerstore-keycloak
+    image: quay.io/keycloak/keycloak:26.5.2
+    command: start-dev
+    depends_on:
+      - postgres
+    restart: always
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: true
+      KC_DB: postgres
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: postgres
+      KC_DB_SCHEMA: keycloak
+      KC_DB_URL_HOST: postgres
+      KC_DB_PORT: 5432
+      KC_DB_URL_DATABASE: developerstore
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+    ports:
+      - 8080:8080
+      - 9000:9000
+    networks:
+      - developerstore-network
+
 networks:
   developerstore-network:
     driver: bridge
@@ -70,3 +96,4 @@ networks:
 volumes:
   postgres-data:
   seq-data:
+  keycloak-data:

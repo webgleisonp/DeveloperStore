@@ -1,5 +1,4 @@
 using DeveloperStore.Domain.Entities;
-using DeveloperStore.Domain.Enums;
 using DeveloperStore.Domain.ValueObjects;
 
 namespace DeveloperStore.Application.Tests.Domain;
@@ -23,13 +22,8 @@ public sealed class DomainInvariantTests
     }
 
     [Fact]
-    public void UserAndProductFactoriesRejectInvalidFields()
+    public void ProductFactoryRejectsInvalidFields()
     {
-        var name = Name.Create("John", "Doe").Value;
-        var address = Address.Create("Town", "Main", 1, "12345").Value;
-        Assert.True(User.Create("bad-email", "username1", "password1", name, address, "555", Status.Active, Role.Client).IsFailure);
-        var user = User.Create("john@example.test", "username1", "password1", name, address, "555", Status.Active, Role.Client).Value;
-        Assert.NotEqual(Guid.Empty, user.Id);
         Assert.True(Product.Create("Item", 0, "Description", "Category", "image.jpg", null).IsFailure);
         Assert.NotEqual(Guid.Empty, Product.Create("Item", 1, "Description", "Category", "image.jpg", null).Value.Id);
     }

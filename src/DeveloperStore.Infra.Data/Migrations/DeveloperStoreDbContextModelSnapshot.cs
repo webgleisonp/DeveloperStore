@@ -121,118 +121,6 @@ namespace DeveloperStore.Infra.Data.Migrations
                     b.ToTable("products", "public");
                 });
 
-            modelBuilder.Entity("DeveloperStore.Domain.Entities.User", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .IsUnicode(false)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("Password")
-                        .IsRequired()
-                        .HasMaxLength(12)
-                        .IsUnicode(false)
-                        .HasColumnType("character varying(12)");
-
-                    b.Property<string>("Phone")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .IsUnicode(false)
-                        .HasColumnType("character varying(20)");
-
-                    b.Property<int>("Role")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("UserName")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .IsUnicode(false)
-                        .HasColumnType("character varying(20)");
-
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Address", "DeveloperStore.Domain.Entities.User.Address#Address", b1 =>
-                        {
-                            b1.IsRequired();
-
-                            b1.Property<string>("City")
-                                .IsRequired()
-                                .HasMaxLength(50)
-                                .IsUnicode(false)
-                                .HasColumnType("character varying(50)")
-                                .HasColumnName("City");
-
-                            b1.Property<string>("Latitude")
-                                .HasMaxLength(255)
-                                .IsUnicode(false)
-                                .HasColumnType("character varying(255)")
-                                .HasColumnName("Latitude");
-
-                            b1.Property<string>("Longitude")
-                                .HasMaxLength(255)
-                                .IsUnicode(false)
-                                .HasColumnType("character varying(255)")
-                                .HasColumnName("Longitude");
-
-                            b1.Property<int>("Number")
-                                .HasColumnType("integer")
-                                .HasColumnName("Number");
-
-                            b1.Property<string>("PostCode")
-                                .IsRequired()
-                                .HasMaxLength(255)
-                                .IsUnicode(false)
-                                .HasColumnType("character varying(255)")
-                                .HasColumnName("PostCode");
-
-                            b1.Property<string>("Street")
-                                .IsRequired()
-                                .HasMaxLength(100)
-                                .IsUnicode(false)
-                                .HasColumnType("character varying(100)")
-                                .HasColumnName("Street");
-                        });
-
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Name", "DeveloperStore.Domain.Entities.User.Name#Name", b1 =>
-                        {
-                            b1.IsRequired();
-
-                            b1.Property<string>("FirstName")
-                                .IsRequired()
-                                .HasMaxLength(50)
-                                .IsUnicode(false)
-                                .HasColumnType("character varying(50)")
-                                .HasColumnName("FirstName");
-
-                            b1.Property<string>("LastName")
-                                .IsRequired()
-                                .HasMaxLength(50)
-                                .IsUnicode(false)
-                                .HasColumnType("character varying(50)")
-                                .HasColumnName("LastName");
-                        });
-
-                    b.HasKey("Id");
-
-                    b.ToTable("users", "public");
-                });
-
-            modelBuilder.Entity("DeveloperStore.Domain.Entities.Cart", b =>
-                {
-                    b.HasOne("DeveloperStore.Domain.Entities.User", "User")
-                        .WithMany("Carts")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("DeveloperStore.Domain.Entities.CartItem", b =>
                 {
                     b.HasOne("DeveloperStore.Domain.Entities.Cart", "Cart")
@@ -260,11 +148,6 @@ namespace DeveloperStore.Infra.Data.Migrations
             modelBuilder.Entity("DeveloperStore.Domain.Entities.Product", b =>
                 {
                     b.Navigation("CartItems");
-                });
-
-            modelBuilder.Entity("DeveloperStore.Domain.Entities.User", b =>
-                {
-                    b.Navigation("Carts");
                 });
 #pragma warning restore 612, 618
         }

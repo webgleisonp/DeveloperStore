@@ -6,12 +6,10 @@ using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-public sealed class CreateCartCommandHandler(ICartsRepository cartsRepository, IUserRepository userRepository, IProductRepository productRepository, IUnityOfWork unityOfWork)
+public sealed class CreateCartCommandHandler(ICartsRepository cartsRepository, IProductRepository productRepository, IUnityOfWork unityOfWork)
 {
     public async Task<Result<CartsResponse>> Handle(CreateCartCommand request, CancellationToken cancellationToken)
     {
-        if (await userRepository.GetUserByIdAsync(request.UserId, cancellationToken) is null)
-            return Result.Failure<CartsResponse>(DomainErrors.User.UserNotFound);
         if (await cartsRepository.GetCartByUserIdAsync(request.UserId, cancellationToken) is not null)
             return Result.Failure<CartsResponse>(DomainErrors.Cart.CartExists);
 

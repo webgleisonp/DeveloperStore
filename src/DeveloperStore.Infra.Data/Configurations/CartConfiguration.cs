@@ -17,12 +17,10 @@ internal class CartConfiguration : IEntityTypeConfiguration<Cart>
         builder.Property(p => p.UserId)
             .IsRequired();
 
+        builder.HasIndex(p => p.UserId);
+
         builder.Property(p => p.CreateDate)
             .IsRequired();
 
-        builder.HasOne(p => p.User)
-            .WithMany(p => p.Carts)
-            .HasForeignKey(p => p.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
     }
 }

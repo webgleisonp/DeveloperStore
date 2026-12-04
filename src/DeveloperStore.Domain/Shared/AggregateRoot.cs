@@ -1,4 +1,4 @@
-namespace DeveloperStore.Domain.Entities;
+namespace DeveloperStore.Domain.Shared;
 
 public abstract class AggregateRoot : Entity
 {

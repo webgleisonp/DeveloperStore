@@ -4,17 +4,6 @@ namespace DeveloperStore.Domain.Errors;
 
 public static class DomainErrors
 {
-    public static class User
-    {
-        public static Error UsersTableIsEmpty => new("404", "Users table is empty");
-
-        public static Error UserNotFound => new("404", "User not found");
-
-        public static Error UserExists => new("400", "User exists.");
-
-        public static Error InvalidCredentials => new("400", "Invalid credentials");
-    }
-
     public static class Cart
     {
         public static Error CartsTableIsEmpty => new("404", "Carts table is empty");

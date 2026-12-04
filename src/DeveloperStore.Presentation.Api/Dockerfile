@@ -11,7 +11,6 @@ COPY ["src/DeveloperStore.Presentation.Endpoints/DeveloperStore.Presentation.End
 COPY ["src/DeveloperStore.Application/DeveloperStore.Application.csproj", "src/DeveloperStore.Application/"]
 COPY ["src/DeveloperStore.Domain/DeveloperStore.Domain.csproj", "src/DeveloperStore.Domain/"]
 COPY ["src/DeveloperStore.Infra.Data/DeveloperStore.Infra.Data.csproj", "src/DeveloperStore.Infra.Data/"]
-COPY ["src/DeveloperStore.Infra.Security/DeveloperStore.Infra.Security.csproj", "src/DeveloperStore.Infra.Security/"]
 RUN dotnet restore "src/DeveloperStore.Presentation.Api/DeveloperStore.Presentation.Api.csproj"
 COPY . .
 WORKDIR "/src/src/DeveloperStore.Presentation.Api"

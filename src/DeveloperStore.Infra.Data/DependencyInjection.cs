@@ -22,11 +22,10 @@ public static class DependencyInjection
 
         services.AddScoped<IUnityOfWork, UnityOfWork>();
 
-        services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ICartsRepository, CartsRepository>();
         services.AddScoped<ICartItemsRepository, CartItemsRepository>();
 
         return services;
     }
-} 
+}

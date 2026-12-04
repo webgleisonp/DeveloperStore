@@ -11,7 +11,6 @@ public class Cart : AggregateRoot
     public Guid UserId { get; private set; }
     public DateTime CreateDate { get; private set; }
     public bool Active { get; private set; }
-    public virtual User User { get; private set; } = null!;
     public virtual ICollection<CartItem> CartItems { get; private set; }
 
     public static Result<Cart> Create(Guid userId, DateTime createDate)
