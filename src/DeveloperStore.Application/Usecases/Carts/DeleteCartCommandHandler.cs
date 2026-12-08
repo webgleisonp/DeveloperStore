@@ -5,7 +5,7 @@ using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-public sealed class DeleteCartCommandHandler(ICartsRepository cartsRepository, IUnityOfWork unityOfWork)
+public sealed class DeleteCartCommandHandler(ICartRepository cartsRepository, IUnityOfWork unityOfWork)
 {
     public async Task<Result> Handle(DeleteCartCommand request, CancellationToken cancellationToken)
     {

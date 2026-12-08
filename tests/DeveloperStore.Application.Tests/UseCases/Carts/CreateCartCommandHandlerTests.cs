@@ -9,7 +9,7 @@ namespace DeveloperStore.Application.Tests.UseCases.Carts;
 
 public sealed class CreateCartCommandHandlerTests
 {
-    private readonly ICartsRepository _carts = Substitute.For<ICartsRepository>();
+    private readonly ICartRepository _carts = Substitute.For<ICartRepository>();
     private readonly IProductRepository _products = Substitute.For<IProductRepository>();
     private readonly IUnityOfWork _unitOfWork = Substitute.For<IUnityOfWork>();
     private readonly CreateCartCommandHandler _handler;

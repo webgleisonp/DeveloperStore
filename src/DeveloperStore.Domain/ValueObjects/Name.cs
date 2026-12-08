@@ -19,11 +19,11 @@ public sealed record Name
     public static Result<Name> Create(string? firstName, string? lastName)
     {
         if (string.IsNullOrWhiteSpace(firstName))
-            return Result.Failure<Name>(ValueObjectErrors.FirstNameRequired);
+            return Result.Failure<Name>(DomainErrors.Name.FirstNameRequired);
         if (string.IsNullOrWhiteSpace(lastName))
-            return Result.Failure<Name>(ValueObjectErrors.LastNameRequired);
+            return Result.Failure<Name>(DomainErrors.Name.LastNameRequired);
         if (lastName == firstName)
-            return Result.Failure<Name>(ValueObjectErrors.NamesMustDiffer);
+            return Result.Failure<Name>(DomainErrors.Name.NamesMustDiffer);
 
         return Result.Success(new Name(firstName, lastName));
     }

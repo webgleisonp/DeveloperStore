@@ -3,7 +3,7 @@ using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Domain.Entities;
 
-public class CartItem : Entity
+public sealed class CartItem : Entity
 {
     private CartItem() { }
     private CartItem(Guid id) : base(id) { }
@@ -12,8 +12,8 @@ public class CartItem : Entity
     public Guid ProductId { get; private set; }
     public int Quantity { get; private set; }
     public decimal Price { get; private set; }
-    public virtual Cart Cart { get; private set; } = null!;
-    public virtual Product Product { get; private set; } = null!;
+    public Cart Cart { get; private set; } = null!;
+    public Product Product { get; private set; } = null!;
 
     public static Result<CartItem> Create(Guid cartId, Guid productId, int quantity, decimal itemPrice)
     {
@@ -58,10 +58,10 @@ public class CartItem : Entity
     }
 
     public static Result ValidateQuantity(int value) =>
-        value < 1 || value > 20 ? Result.Failure(CartItemErrors.QuantityInvalid) : Result.Success();
+        value < 1 || value > 20 ? Result.Failure(DomainErrors.CartItem.QuantityInvalid) : Result.Success();
 
     public static Result ValidatePrice(decimal value) =>
-        value <= 0 ? Result.Failure(CartItemErrors.PriceInvalid) : Result.Success();
+        value <= 0 ? Result.Failure(DomainErrors.CartItem.PriceInvalid) : Result.Success();
 
     private static decimal CalculateDiscount(decimal itemPrice, int quantity)
     {

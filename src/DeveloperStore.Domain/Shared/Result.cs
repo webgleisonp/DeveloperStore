@@ -2,7 +2,7 @@ using DeveloperStore.Domain.Abstractions;
 
 namespace DeveloperStore.Domain.Shared;
 
-public class Result : IBaseResult
+public class Result
 {
     protected internal Result(bool isSuccess, Error error)
     {
@@ -35,7 +35,7 @@ public class Result : IBaseResult
     }
 }
 
-public class Result<TValue> : Result, IBaseResult
+public class Result<TValue> : Result
 {
     private readonly TValue? _value;
 

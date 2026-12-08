@@ -1,4 +1,5 @@
 using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Shared;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
@@ -6,7 +7,7 @@ using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-public sealed class GetCartsQueryHandler(ICartsRepository cartsRepository, ICartItemsRepository cartItemsRepository) : IPagedResultHandler<Cart>
+public sealed class GetCartsQueryHandler(ICartRepository cartsRepository) : IPagedResultHandler<Cart>
 {
     public async Task<PaginatedResult<IEnumerable<CartsResponse>>> Handle(GetCartsQuery request, CancellationToken cancellationToken)
     {
@@ -59,13 +60,13 @@ public sealed class GetCartsQueryHandler(ICartsRepository cartsRepository, ICart
         if (request.Page.HasValue && request.PageSize.HasValue)
         {
             if (currentPage <= 0)
-                return PaginatedResult.Failure<IEnumerable<CartsResponse>>(DomainErrors.Pagination.InvalidPage);
+                return PaginatedResult.Failure<IEnumerable<CartsResponse>>(ApplicationErrors.Pagination.InvalidPageNumber);
 
             if (pageSize <= 0)
-                return PaginatedResult.Failure<IEnumerable<CartsResponse>>(DomainErrors.Pagination.InvalidPageSize);
+                return PaginatedResult.Failure<IEnumerable<CartsResponse>>(ApplicationErrors.Pagination.InvalidPageSize);
 
             if (currentPage > totalPages)
-                return PaginatedResult.Failure<IEnumerable<CartsResponse>>(DomainErrors.Pagination.PageExceedsLimit(currentPage, totalPages));
+                return PaginatedResult.Failure<IEnumerable<CartsResponse>>(ApplicationErrors.Pagination.PageExceedsLimit(currentPage, totalPages));
 
             carts = carts.Skip((currentPage - 1) * pageSize).Take(pageSize);
         }

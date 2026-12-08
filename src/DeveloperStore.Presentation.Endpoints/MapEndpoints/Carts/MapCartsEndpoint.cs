@@ -119,7 +119,7 @@ internal sealed class MapCartsEndpoint : IEndpointMap
         [FromBody] CartItemsRequest request,
         CancellationToken cancellationToken)
     {
-        var command = new AddItemToCartCommand(id, request.ProductId, request.Quantity, request.ItemPrice);
+        var command = request.ToCommand(id);
         var result = await executor.ExecuteAsync(command, handler.Handle, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
