@@ -1,0 +1,22 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Application/">
+    <Project Path="src/DeveloperStore.Application/DeveloperStore.Application.csproj" />
+    <Project Path="tests/DeveloperStore.Application.Tests/DeveloperStore.Application.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Domain/">
+    <Project Path="src/DeveloperStore.Domain/DeveloperStore.Domain.csproj" />
+    <Project Path="tests/DeveloperStore.Domain.Tests/DeveloperStore.Domain.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Infraestructure/">
+    <Project Path="src/DeveloperStore.Infra.Data/DeveloperStore.Infra.Data.csproj" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="src/DeveloperStore.Presentation.Api/DeveloperStore.Presentation.Api.csproj" />
+    <Project Path="src/DeveloperStore.Presentation.Endpoints/DeveloperStore.Presentation.Endpoints.csproj" />
+  </Folder>
+</Solution>
