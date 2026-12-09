@@ -4,7 +4,7 @@ using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-public sealed class GetCartByIdQueryHandler(ICartsRepository cartsRepository, ICartItemsRepository cartItemsRepository)
+public sealed class GetCartByIdQueryHandler(ICartRepository cartsRepository)
 {
     public async Task<Result<CartsResponse>> Handle(GetCartByIdQuery request, CancellationToken cancellationToken)
     {

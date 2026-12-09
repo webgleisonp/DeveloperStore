@@ -1,30 +1,41 @@
+using DeveloperStore.Domain.Enums;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Domain.Entities;
 
-public class Cart : AggregateRoot
+public sealed class Cart : AggregateRoot
 {
-    private Cart() { CartItems = []; }
-    private Cart(Guid id) : base(id) { CartItems = []; }
+    private readonly List<CartItem> _cartItems = [];
 
-    public Guid UserId { get; private set; }
+    private Cart() { }
+    private Cart(Guid id) : base(id) { }
+
+    public Guid CustomerId { get; private set; }
     public DateTime CreateDate { get; private set; }
-    public bool Active { get; private set; }
-    public virtual ICollection<CartItem> CartItems { get; private set; }
+    public CartStatus Status { get; private set; }
+    public IReadOnlyCollection<CartItem> CartItems => _cartItems.AsReadOnly();
 
-    public static Result<Cart> Create(Guid userId, DateTime createDate)
+    public static Result<Cart> Create(Guid customerId, DateTime createDate)
     {
         var dateResult = ValidateCreateDate(createDate);
         if (dateResult.IsFailure) return Result.Failure<Cart>(dateResult.Error);
-        return Result.Success(new Cart(Guid.NewGuid()) { UserId = userId, CreateDate = createDate, Active = true });
+        return Result.Success(new Cart(Guid.NewGuid())
+        {
+            CustomerId = customerId,
+            CreateDate = createDate,
+            Status = CartStatus.Active
+        });
     }
 
     public Result AddItem(CartItem? item)
     {
-        if (item is null) return Result.Failure(CartErrors.ItemsRequired);
+        if (Status == CartStatus.Closed)
+            return Result.Failure(DomainErrors.Cart.CartClosed);
+
+        if (item is null) return Result.Failure(DomainErrors.Cart.ItemsRequired);
         item.AttachTo(this);
-        CartItems.Add(item);
+        _cartItems.Add(item);
         return Result.Success();
     }
 
@@ -35,8 +46,15 @@ public class Cart : AggregateRoot
         return result;
     }
 
-    public Result SetActive(bool value) { Active = value; return Result.Success(); }
+    public Result Close()
+    {
+        if (Status == CartStatus.Closed)
+            return Result.Success();
+
+        Status = CartStatus.Closed;
+        return Result.Success();
+    }
 
     public static Result ValidateCreateDate(DateTime value) =>
-        value == default ? Result.Failure(CartErrors.CreateDateRequired) : Result.Success();
+        value == default ? Result.Failure(DomainErrors.Cart.CreateDateRequired) : Result.Success();
 }

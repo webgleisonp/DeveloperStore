@@ -9,13 +9,12 @@ namespace DeveloperStore.Application.Tests.UseCases.Carts;
 
 public sealed class AddItemToCartCommandHandlerTests
 {
-    private readonly ICartsRepository _carts = Substitute.For<ICartsRepository>();
-    private readonly ICartItemsRepository _items = Substitute.For<ICartItemsRepository>();
+    private readonly ICartRepository _carts = Substitute.For<ICartRepository>();
     private readonly IProductRepository _products = Substitute.For<IProductRepository>();
     private readonly IUnityOfWork _unitOfWork = Substitute.For<IUnityOfWork>();
     private readonly AddItemToCartCommandHandler _handler;
 
-    public AddItemToCartCommandHandlerTests() => _handler = new(_carts, _items, _products, _unitOfWork);
+    public AddItemToCartCommandHandlerTests() => _handler = new(_carts, _products, _unitOfWork);
 
     [Fact]
     public async Task Adds_item_to_existing_cart()

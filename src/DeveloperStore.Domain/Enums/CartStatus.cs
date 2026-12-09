@@ -1,8 +1,7 @@
 namespace DeveloperStore.Domain.Enums;
 
-public enum Status
+public enum CartStatus
 {
     Active,
-    Inactive,
-    Suspended
+    Closed
 }

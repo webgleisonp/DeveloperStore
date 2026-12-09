@@ -6,7 +6,7 @@ using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-public sealed class AddItemToCartCommandHandler(ICartsRepository cartRepository, ICartItemsRepository cartItemsRepository, IProductRepository productRepository, IUnityOfWork unityOfWork)
+public sealed class AddItemToCartCommandHandler(ICartRepository cartRepository, IProductRepository productRepository, IUnityOfWork unityOfWork)
 {
     public async Task<Result<CartsResponse>> Handle(AddItemToCartCommand request, CancellationToken cancellationToken)
     {

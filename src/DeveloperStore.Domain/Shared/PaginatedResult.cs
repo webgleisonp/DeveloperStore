@@ -2,7 +2,7 @@ using DeveloperStore.Domain.Abstractions;
 
 namespace DeveloperStore.Domain.Shared;
 
-public sealed class PaginatedResult : Result, IPaginatedResult
+public sealed class PaginatedResult : Result
 {
     public PaginatedResult(bool isSuccess,
         int totalRecords,
@@ -37,7 +37,7 @@ public sealed class PaginatedResult : Result, IPaginatedResult
     public static new PaginatedResult<TValue> Failure<TValue>(Error error) => new(default, false, 0, 0, 0, error);
 }
 
-public sealed class PaginatedResult<TValue> : Result<TValue>, IPaginatedResult
+public sealed class PaginatedResult<TValue> : Result<TValue>
 {
     public PaginatedResult(TValue? value,
         bool isSuccess,

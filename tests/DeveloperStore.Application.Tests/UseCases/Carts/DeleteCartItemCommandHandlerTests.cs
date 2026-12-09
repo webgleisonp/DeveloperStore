@@ -9,12 +9,11 @@ namespace DeveloperStore.Application.Tests.UseCases.Carts;
 
 public sealed class DeleteCartItemCommandHandlerTests
 {
-    private readonly ICartsRepository _carts = Substitute.For<ICartsRepository>();
-    private readonly ICartItemsRepository _items = Substitute.For<ICartItemsRepository>();
+    private readonly ICartRepository _carts = Substitute.For<ICartRepository>();
     private readonly IUnityOfWork _unitOfWork = Substitute.For<IUnityOfWork>();
     private readonly DeleteCartItemCommandHandler _handler;
 
-    public DeleteCartItemCommandHandlerTests() => _handler = new(_carts, _items, _unitOfWork);
+    public DeleteCartItemCommandHandlerTests() => _handler = new(_carts, _unitOfWork);
 
     [Fact]
     public async Task Deletes_existing_cart_item_after_cart_check()

@@ -9,16 +9,14 @@ namespace DeveloperStore.Application.Tests.UseCases.Carts;
 
 public class GetCartByIdQueryHandlerTests
 {
-    private readonly ICartsRepository _cartsRepository;
-    private readonly ICartItemsRepository _cartItemsRepository;
+    private readonly ICartRepository _cartsRepository;
     private readonly GetCartByIdQueryHandler _handler;
     private readonly Faker _faker;
 
     public GetCartByIdQueryHandlerTests()
     {
-        _cartsRepository = Substitute.For<ICartsRepository>();
-        _cartItemsRepository = Substitute.For<ICartItemsRepository>();
-        _handler = new GetCartByIdQueryHandler(_cartsRepository, _cartItemsRepository);
+        _cartsRepository = Substitute.For<ICartRepository>();
+        _handler = new GetCartByIdQueryHandler(_cartsRepository);
         _faker = new Faker();
     }
 

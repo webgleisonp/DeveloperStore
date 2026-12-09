@@ -6,7 +6,7 @@ using DeveloperStore.Domain.Shared;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-public sealed class CreateCartCommandHandler(ICartsRepository cartsRepository, IProductRepository productRepository, IUnityOfWork unityOfWork)
+public sealed class CreateCartCommandHandler(ICartRepository cartsRepository, IProductRepository productRepository, IUnityOfWork unityOfWork)
 {
     public async Task<Result<CartsResponse>> Handle(CreateCartCommand request, CancellationToken cancellationToken)
     {
@@ -25,7 +25,7 @@ public sealed class CreateCartCommandHandler(ICartsRepository cartsRepository, I
             if (item.IsFailure) return Result.Failure<CartsResponse>(item.Error);
             items.Add(item.Value);
         }
-        if (items.Count == 0) return Result.Failure<CartsResponse>(CartErrors.ItemsRequired);
+        if (items.Count == 0) return Result.Failure<CartsResponse>(DomainErrors.Cart.ItemsRequired);
         await cartsRepository.CreateCartAsync(cart, cancellationToken);
         await unityOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success(ToResponse(cart));

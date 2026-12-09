@@ -27,13 +27,13 @@ public sealed record Address
     public static Result<Address> Create(string? city, string? street, int number, string? postCode, string? latitude = null, string? longitude = null)
     {
         if (string.IsNullOrWhiteSpace(city))
-            return Result.Failure<Address>(ValueObjectErrors.CityRequired);
+            return Result.Failure<Address>(DomainErrors.Address.CityRequired);
         if (string.IsNullOrWhiteSpace(street))
-            return Result.Failure<Address>(ValueObjectErrors.StreetRequired);
+            return Result.Failure<Address>(DomainErrors.Address.StreetRequired);
         if (number == 0)
-            return Result.Failure<Address>(ValueObjectErrors.AddressNumberRequired);
+            return Result.Failure<Address>(DomainErrors.Address.NumberRequired);
         if (string.IsNullOrWhiteSpace(postCode))
-            return Result.Failure<Address>(ValueObjectErrors.PostCodeRequired);
+            return Result.Failure<Address>(DomainErrors.Address.PostCodeRequired);
 
         return Result.Success(new Address(city, street, number, postCode, latitude, longitude));
     }
