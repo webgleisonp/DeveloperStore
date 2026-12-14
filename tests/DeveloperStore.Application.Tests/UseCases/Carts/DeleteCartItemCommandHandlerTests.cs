@@ -1,4 +1,4 @@
-using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Shared.Abstractions;
 using DeveloperStore.Application.Usecases.Carts;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
@@ -21,10 +21,9 @@ public sealed class DeleteCartItemCommandHandlerTests
         var cart = TestEntityFactory.NewCart();
         var item = TestEntityFactory.NewCartItem(cart.Id);
         _carts.GetCartByIdAsync(cart.Id, Arg.Any<CancellationToken>()).Returns(cart);
-        _items.GetItemByIdAsync(item.Id, Arg.Any<CancellationToken>()).Returns(item);
+        cart.AddItem(item);
         var result = await _handler.Handle(new(cart.Id, item.Id), CancellationToken.None);
         Assert.True(result.IsSuccess);
-        await _items.Received(1).DeleteCartItemAsync(item, Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
@@ -41,7 +40,6 @@ public sealed class DeleteCartItemCommandHandlerTests
         var cart = TestEntityFactory.NewCart();
         _carts.GetCartByIdAsync(cart.Id, Arg.Any<CancellationToken>()).Returns(cart);
         var itemId = Guid.NewGuid();
-        _items.GetItemByIdAsync(itemId, Arg.Any<CancellationToken>()).Returns((CartItem)null!);
         var result = await _handler.Handle(new(cart.Id, itemId), CancellationToken.None);
         Assert.Equal(DomainErrors.CartItem.CartItemNotFound, result.Error);
     }

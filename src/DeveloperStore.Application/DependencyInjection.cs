@@ -1,5 +1,6 @@
+using DeveloperStore.Application.Usecases.Carts;
+using DeveloperStore.Application.Usecases.Products;
 using Microsoft.Extensions.DependencyInjection;
-using DeveloperStore.Application.Abstractions;
 
 namespace DeveloperStore.Application;
 
@@ -7,14 +8,21 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        var applicationAssembly = ApplicationAssembly.Get();
-        foreach (var handler in applicationAssembly.DefinedTypes
-                     .Where(type => type is { IsAbstract: false, IsInterface: false } && type.Name.EndsWith("Handler", StringComparison.Ordinal)))
-        {
-            services.AddTransient(handler.AsType());
-        }
+        services.AddScoped<AddItemToCartCommandHandler>();
+        services.AddScoped<CreateCartCommandHandler>(); 
+        services.AddScoped<DeleteCartCommandHandler>();
+        services.AddScoped<DeleteCartItemCommandHandler>();
+        services.AddScoped<GetCartByIdQueryHandler>();
+        services.AddScoped<GetCartsQueryHandler>();
 
-        services.AddTransient<ICommandExecutor, CommandExecutor>();
+        services.AddScoped<CreateProductCommandHandler>();
+        services.AddScoped<DeleteProductCommandHandler>();
+        services.AddScoped<GetProductByIdQueryHandler>();
+        services.AddScoped<GetProductsByCategoryQueryHandler>();
+        services.AddScoped<GetProductsCategoriesQueryHandler>();
+        services.AddScoped<GetProductsQueryHandler>();
+        services.AddScoped<UpdateProductCommandHandler>();
+
         return services;
     }
 }

@@ -1,25 +1,29 @@
-using DeveloperStore.Application.Abstractions;
-using DeveloperStore.Domain.Abstractions.Repositories;
+using DeveloperStore.Application.Shared;
+using DeveloperStore.Application.Shared.Abstractions;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
+using Microsoft.EntityFrameworkCore;
 
 namespace DeveloperStore.Application.Usecases.Products;
 
-public sealed class GetProductsQueryHandler(IProductRepository productRepository) : IPagedResultHandler<Product>
+public sealed class GetProductsQueryHandler(IApplicationDbContext applicationDbContext)
 {
     public async Task<PaginatedResult<IEnumerable<ProductResponse>>> Handle(GetProductsQuery request, CancellationToken cancellationToken)
     {
-        var products = await productRepository.GetProductsAsync(cancellationToken);
+        if (request.Page <= 0)
+            return PaginatedResult.Failure<IEnumerable<ProductResponse>>(ApplicationErrors.Pagination.InvalidPageNumber);
 
-        if (products is null || !products.Any())
-            return PaginatedResult.Failure<IEnumerable<ProductResponse>>(DomainErrors.Product.ProductsTableIsEmpty);
+        if (request.PageSize <= 0)
+            return PaginatedResult.Failure<IEnumerable<ProductResponse>>(ApplicationErrors.Pagination.InvalidPageSize);
+
+        var query = applicationDbContext.Products.AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(request.Order))
         {
             var orderParts = request.Order.Split(',');
 
-            IOrderedEnumerable<Product>? orderedResult = null;
+            IOrderedQueryable<Product>? orderedResult = null;
 
             foreach (var part in orderParts)
             {
@@ -30,45 +34,41 @@ public sealed class GetProductsQueryHandler(IProductRepository productRepository
                     .Replace(" desc", "", StringComparison.OrdinalIgnoreCase)
                     .Trim();
 
-                if (orderedResult == null)
+                orderedResult = propertyName.ToLowerInvariant() switch
                 {
-                    orderedResult = isDescending
-                        ? products.OrderByDescending(u => GetPropertyValue(u, propertyName))
-                        : products.OrderBy(u => GetPropertyValue(u, propertyName));
-                }
-                else
-                {
-                    orderedResult = isDescending
-                        ? orderedResult.ThenByDescending(u => GetPropertyValue(u, propertyName))
-                        : orderedResult.ThenBy(u => GetPropertyValue(u, propertyName));
-                }
+                    "title" => orderedResult is null
+                        ? (isDescending ? query.OrderByDescending(product => product.Title) : query.OrderBy(product => product.Title))
+                        : (isDescending ? orderedResult.ThenByDescending(product => product.Title) : orderedResult.ThenBy(product => product.Title)),
+                    "price" => orderedResult is null
+                        ? (isDescending ? query.OrderByDescending(product => product.Price) : query.OrderBy(product => product.Price))
+                        : (isDescending ? orderedResult.ThenByDescending(product => product.Price) : orderedResult.ThenBy(product => product.Price)),
+                    "category" => orderedResult is null
+                        ? (isDescending ? query.OrderByDescending(product => product.Category) : query.OrderBy(product => product.Category))
+                        : (isDescending ? orderedResult.ThenByDescending(product => product.Category) : orderedResult.ThenBy(product => product.Category)),
+                    "image" => orderedResult is null
+                        ? (isDescending ? query.OrderByDescending(product => product.Image) : query.OrderBy(product => product.Image))
+                        : (isDescending ? orderedResult.ThenByDescending(product => product.Image) : orderedResult.ThenBy(product => product.Image)),
+                    _ => orderedResult
+                };
             }
 
-            products = orderedResult is not null ? orderedResult : products;
+            query = orderedResult is not null ? orderedResult : query;
         }
 
-        var totalItems = products.Count();
-        var currentPage = request.Page ?? 1;
-        var pageSize = request.PageSize ?? totalItems;
-        var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+        var totalItems = await query
+            .CountAsync(cancellationToken);
 
-        if (request.Page.HasValue && request.PageSize.HasValue)
-        {
-            if (currentPage <= 0)
-                return PaginatedResult.Failure<IEnumerable<ProductResponse>>(DomainErrors.Pagination.InvalidPage);
+        var products = await query
+            .Skip((request.Page - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .ToListAsync(cancellationToken);
 
-            if (pageSize <= 0)
-                return PaginatedResult.Failure<IEnumerable<ProductResponse>>(DomainErrors.Pagination.InvalidPageSize);
-
-            if (currentPage > totalPages)
-                return PaginatedResult.Failure<IEnumerable<ProductResponse>>(DomainErrors.Pagination.PageExceedsLimit(currentPage, totalPages));
-
-            products = products.Skip((currentPage - 1) * pageSize).Take(pageSize);
-        }
+        if (products is null || !products.Any())
+            return PaginatedResult.Failure<IEnumerable<ProductResponse>>(DomainErrors.Product.ProductsTableIsEmpty);
 
         var response = products.Select(p => new ProductResponse(p.Id, p.Title, p.Price, p.Description, p.Category, p.Image, p.Rating));
 
-        return PaginatedResult.Success(response, totalItems, currentPage, pageSize);
+        return PaginatedResult.Success(response, totalItems, request.Page, request.PageSize);
     }
 
     public object? GetPropertyValue(Product value, string propertyName)

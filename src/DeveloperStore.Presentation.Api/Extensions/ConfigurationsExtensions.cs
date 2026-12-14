@@ -141,7 +141,7 @@ internal static class ConfigurationsExtensions
         app.UseSwagger();
         app.UseSwaggerUI(options =>
         {
-            options.OAuthClientId("developerstore-client");
+            options.OAuthClientId(configuration["Keycloak:ClientId"]!);
             options.OAuthScopes("openid", "profile");
 
             var keycloakClientSecret = configuration["Keycloak:ClientSecret"];

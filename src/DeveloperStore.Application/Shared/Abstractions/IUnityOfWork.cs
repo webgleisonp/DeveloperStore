@@ -1,4 +1,4 @@
-namespace DeveloperStore.Application.Abstractions;
+namespace DeveloperStore.Application.Shared.Abstractions;
 
 public interface IUnityOfWork
 {

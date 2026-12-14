@@ -1,4 +1,4 @@
-using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Shared.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Infra.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -20,11 +20,12 @@ public static class DependencyInjection
                 b => b.MigrationsAssembly(typeof(DeveloperStoreDbContext).Assembly.FullName));
         });
 
+        services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<DeveloperStoreDbContext>());
+
         services.AddScoped<IUnityOfWork, UnityOfWork>();
 
         services.AddScoped<IProductRepository, ProductRepository>();
-        services.AddScoped<ICartsRepository, CartsRepository>();
-        services.AddScoped<ICartItemsRepository, CartItemsRepository>();
+        services.AddScoped<ICartRepository, CartsRepository>();
 
         return services;
     }

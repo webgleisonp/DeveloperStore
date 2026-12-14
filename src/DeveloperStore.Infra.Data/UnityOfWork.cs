@@ -1,8 +1,8 @@
-using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Shared.Abstractions;
 
 namespace DeveloperStore.Infra.Data;
 
-internal sealed class UnityOfWork(DeveloperStoreDbContext dbContext) : IUnityOfWork
+internal sealed class UnityOfWork(IApplicationDbContext dbContext) : IUnityOfWork
 {
     public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
     {

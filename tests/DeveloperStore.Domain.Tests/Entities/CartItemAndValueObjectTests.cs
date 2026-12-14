@@ -12,7 +12,8 @@ public sealed class CartItemAndValueObjectTests
     [InlineData(20, 100, 80)]
     public void CartItemPreservesDiscountRules(int quantity, decimal price, decimal expected)
     {
-        var result = CartItem.Create(Guid.NewGuid(), Guid.NewGuid(), quantity, price);
+        var product = Product.Create("Item", price, "Description", "Category", "image.jpg", null).Value;
+        var result = CartItem.Create(product, quantity);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(expected, result.Value.Price);
@@ -21,9 +22,13 @@ public sealed class CartItemAndValueObjectTests
     [Fact]
     public void CartItemRejectsInvalidQuantityAndPrice()
     {
-        Assert.True(CartItem.Create(Guid.NewGuid(), Guid.NewGuid(), 0, 10m).IsFailure);
-        Assert.True(CartItem.Create(Guid.NewGuid(), Guid.NewGuid(), 21, 10m).IsFailure);
-        Assert.True(CartItem.Create(Guid.NewGuid(), Guid.NewGuid(), 1, 0m).IsFailure);
+        var product = Product.Create("Item", 10m, "Description", "Category", "image.jpg", null).Value;
+        Assert.True(CartItem.Create(product, 0).IsFailure);
+        Assert.True(CartItem.Create(product, 21).IsFailure);
+        Assert.True(CartItem.Create(null, 1).IsFailure);
+
+        var invalidProduct = Product.Create("Item", 0m, "Description", "Category", "image.jpg", null);
+        Assert.True(invalidProduct.IsFailure);
     }
 
     [Fact]

@@ -8,7 +8,7 @@ public sealed record CartItemsRequest
 
     public bool IsValid()
     {
-        return ProductId != Guid.Empty && Quantity > 0 && ItemPrice > 0;
+        return ProductId != Guid.Empty && Quantity is > 0 and <= 20;
     }
 
     public AddItemToCartCommand ToCommand(Guid id)

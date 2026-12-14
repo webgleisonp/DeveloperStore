@@ -1,4 +1,4 @@
-using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Shared.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
@@ -9,12 +9,21 @@ public sealed class DeleteCartItemCommandHandler(ICartRepository cartsRepository
 {
     public async Task<Result> Handle(DeleteCartItemCommand request, CancellationToken cancellationToken)
     {
-        if (await cartsRepository.GetCartByIdAsync(request.CartId, cancellationToken) is null)
+        var cart = await cartsRepository.GetCartByIdAsync(request.CartId, cancellationToken);
+
+        if (cart is null)
             return Result.Failure(DomainErrors.Cart.CartNotFound);
-        var cartItem = await cartItemsRepository.GetItemByIdAsync(request.CartItemId, cancellationToken);
-        if (cartItem is null) return Result.Failure(DomainErrors.CartItem.CartItemNotFound);
-        await cartItemsRepository.DeleteCartItemAsync(cartItem, cancellationToken);
+
+        var cartItem = cart.CartItems.SingleOrDefault(ci => ci.Id == request.CartItemId);
+        if (cartItem is null)
+            return Result.Failure(DomainErrors.CartItem.CartItemNotFound);
+
+        cart.RemoveItem(cartItem);
+
+        await cartsRepository.UpdateCartAsync(cart, cancellationToken);
+        
         await unityOfWork.SaveChangesAsync(cancellationToken);
+        
         return Result.Success();
     }
 }

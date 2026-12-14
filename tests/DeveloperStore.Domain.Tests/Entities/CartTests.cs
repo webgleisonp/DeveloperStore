@@ -1,5 +1,6 @@
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Enums;
+using DeveloperStore.Domain.Errors;
 
 namespace DeveloperStore.Domain.Tests.Entities;
 
@@ -26,7 +27,23 @@ public sealed class CartTests
         Assert.True(cart.Close().IsSuccess);
         Assert.Equal(CartStatus.Closed, cart.Status);
 
-        var item = CartItem.Create(Guid.NewGuid(), Guid.NewGuid(), 1, 10m).Value;
+        var product = Product.Create("Item", 10m, "Description", "Category", "image.jpg", null).Value;
+        var item = CartItem.Create(product, 1).Value;
         Assert.True(cart.AddItem(item).IsFailure);
+    }
+
+    [Fact]
+    public void RejectsDuplicateProductAndAcceptsDifferentProduct()
+    {
+        var cart = Cart.Create(Guid.NewGuid(), DateTime.UtcNow).Value;
+        var firstProduct = Product.Create("First", 10m, "Description", "Category", "image.jpg", null).Value;
+        var secondProduct = Product.Create("Second", 20m, "Description", "Category", "image.jpg", null).Value;
+
+        Assert.True(cart.AddItem(CartItem.Create(firstProduct, 1).Value).IsSuccess);
+        Assert.True(cart.AddItem(CartItem.Create(secondProduct, 1).Value).IsSuccess);
+
+        var duplicateResult = cart.AddItem(CartItem.Create(firstProduct, 2).Value);
+        Assert.True(duplicateResult.IsFailure);
+        Assert.Equal(DomainErrors.CartItem.CartItemExists, duplicateResult.Error);
     }
 }
