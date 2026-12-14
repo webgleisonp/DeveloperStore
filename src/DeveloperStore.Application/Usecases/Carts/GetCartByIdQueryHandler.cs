@@ -13,10 +13,8 @@ public sealed class GetCartByIdQueryHandler(ICartRepository cartsRepository)
         if (cartExists is null)
             return Result.Failure<CartsResponse>(DomainErrors.Cart.CartNotFound);
 
-        var cartItems = await cartItemsRepository.GetItemsByCartIdAsync(request.Id, cancellationToken);
+        var itemsResult = cartExists.CartItems.Select(ci => new CartItemsResponse(ci.CartId, ci.ProductId, ci.Quantity, ci.Price));
 
-        var itemsResult = cartItems.Select(ci => new CartItemsResponse(ci.CartId, ci.ProductId, ci.Quantity, ci.Price));
-
-        return Result.Success(new CartsResponse(cartExists.Id, cartExists.UserId, cartExists.CreateDate, itemsResult));
+        return Result.Success(new CartsResponse(cartExists.Id, cartExists.CustomerId, cartExists.CreateDate, itemsResult));
     }
 }

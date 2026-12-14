@@ -1,5 +1,5 @@
-using DeveloperStore.Domain.Shared;
+using DeveloperStore.Application.Shared.Abstractions;
 
 namespace DeveloperStore.Application.Usecases.Products;
 
-public sealed record GetProductsByCategoryQuery(string Category, int? Page = null, int? PageSize = null);
+public sealed record GetProductsByCategoryQuery(string Category, int Page = 1, int PageSize = 10, string Order = "") : IDefaultPaginatedRequestQuery;

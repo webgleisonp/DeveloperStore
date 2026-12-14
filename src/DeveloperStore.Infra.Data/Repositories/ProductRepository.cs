@@ -30,13 +30,6 @@ internal sealed class ProductRepository(DeveloperStoreDbContext dbContext) : IPr
         return Task.FromResult<IEnumerable<Product>>(dbContext.Products);
     }
 
-    public async Task<IEnumerable<Product>> GetProductsByCategoryAsync(string category, CancellationToken cancellationToken)
-    {
-        var data = await dbContext.Products.Where(p => p.Category.ToLower() == category.ToLower()).ToListAsync();
-
-        return data;
-    }
-
     public async Task<Product> GetProductsByTitleAsync(string title, CancellationToken cancellationToken)
     {
         var data = await dbContext.Products.SingleOrDefaultAsync(p => p.Title == title, cancellationToken);

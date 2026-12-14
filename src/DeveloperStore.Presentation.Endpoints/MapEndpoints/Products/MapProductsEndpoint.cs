@@ -1,8 +1,6 @@
-using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Application.Usecases.Products;
 using DeveloperStore.Domain.Shared;
 using DeveloperStore.Presentation.Endpoints.Abstractions;
-using DeveloperStore.Presentation.Endpoints.Requests;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -70,12 +68,12 @@ internal sealed class MapProductsEndpoint : IEndpointMap
             .MapToApiVersion(1);
     }
 
-    public async Task<IResult> GetProductsAsync(GetProductsQueryHandler handler,
-        [AsParameters] PaginationRequestDto pagination,
+    public async Task<IResult> GetProductsAsync(
+        [FromServices] GetProductsQueryHandler handler,
+        [AsParameters] GetProductsQuery query,
         [FromQuery] string? order,
         CancellationToken cancellationToken)
     {
-        var query = new GetProductsQuery(pagination.Page, pagination.PageSize, order);
         var result = await handler.Handle(query, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
@@ -87,7 +85,8 @@ internal sealed class MapProductsEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> GetProductByIdAsync(GetProductByIdQueryHandler handler,
+    public async Task<IResult> GetProductByIdAsync(
+        [FromServices] GetProductByIdQueryHandler handler,
         [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
@@ -103,7 +102,8 @@ internal sealed class MapProductsEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> CreateProductsAsync(ICommandExecutor executor, CreateProductCommandHandler handler,
+    public async Task<IResult> CreateProductsAsync(
+        [FromServices] CreateProductCommandHandler handler,
         [FromBody] ProductRequest request,
         CancellationToken cancellationToken)
     {
@@ -116,7 +116,7 @@ internal sealed class MapProductsEndpoint : IEndpointMap
             request.Rating?.Rate,
             request.Rating?.Count);
 
-        var result = await executor.ExecuteAsync(command, handler.Handle, cancellationToken);
+        var result = await handler.Handle(command, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);
@@ -127,7 +127,8 @@ internal sealed class MapProductsEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> UpdateProductAsync(ICommandExecutor executor, UpdateProductCommandHandler handler,
+    public async Task<IResult> UpdateProductAsync(
+        [FromServices] UpdateProductCommandHandler handler,
         [FromRoute] Guid id,
         [FromBody] ProductRequest request,
         CancellationToken cancellationToken)
@@ -142,7 +143,7 @@ internal sealed class MapProductsEndpoint : IEndpointMap
             request.Rating?.Rate,
             request.Rating?.Count);
 
-        var result = await executor.ExecuteAsync(command, handler.Handle, cancellationToken);
+        var result = await handler.Handle(command, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);
@@ -153,13 +154,14 @@ internal sealed class MapProductsEndpoint : IEndpointMap
         return Results.BadRequest(result);
     }
 
-    public async Task<IResult> DeleteProductAsync(ICommandExecutor executor, DeleteProductCommandHandler handler,
+    public async Task<IResult> DeleteProductAsync(
+        [FromServices] DeleteProductCommandHandler handler,
         [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var command = new DeleteProductCommand(id);
 
-        var result = await executor.ExecuteAsync(command, handler.Handle, cancellationToken);
+        var result = await handler.Handle(command, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
             return Results.NotFound(result);
@@ -171,12 +173,10 @@ internal sealed class MapProductsEndpoint : IEndpointMap
     }
 
     public async Task<IResult> GetProductsCategoriesAsync(
-        GetProductsCategoriesQueryHandler handler,
-        [AsParameters] PaginationRequestDto pagination,
+        [FromServices] GetProductsCategoriesQueryHandler handler,
+        [AsParameters] GetProductsCategoriesQuery query,
         CancellationToken cancellationToken)
     {
-        var query = new GetProductsCategoriesQuery(pagination.Page, pagination.PageSize);
-
         var result = await handler.Handle(query, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")
@@ -189,13 +189,11 @@ internal sealed class MapProductsEndpoint : IEndpointMap
     }
 
     public async Task<IResult> GetProductsByCategoryAsync(
-        GetProductsByCategoryQueryHandler handler,
+        [FromServices] GetProductsByCategoryQueryHandler handler,
         [FromRoute] string category,
-        [AsParameters] PaginationRequestDto pagination,
+        [AsParameters] GetProductsByCategoryQuery query,
         CancellationToken cancellationToken)
     {
-        var query = new GetProductsByCategoryQuery(category, pagination.Page, pagination.PageSize);
-
         var result = await handler.Handle(query, cancellationToken);
 
         if (result.IsFailure && result.Error.Code == "404")

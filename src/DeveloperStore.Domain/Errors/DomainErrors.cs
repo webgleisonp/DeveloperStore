@@ -6,6 +6,8 @@ public static class DomainErrors
 {
     public static class Cart
     {
+        public static Error IdRequired => new("400", "Cart Id is required.");
+
         public static Error CartsTableIsEmpty => new("404", "Carts table is empty");
 
         public static Error CartNotFound => new("404", "Cart not found");
@@ -22,6 +24,8 @@ public static class DomainErrors
 
     public static class CartItem
     {
+        public static Error IdRequired => new("400", "CartItem Id is required.");
+
         public static Error CartItemsTableIsEmpty => new("404", "Cart Items table is empty");
 
         public static Error CartItemNotFound => new("404", "Cart item not found");
@@ -32,10 +36,14 @@ public static class DomainErrors
 
         public static Error PriceInvalid => new("400", "ItemPrice must be greater than zero.");
 
+        public static Error ProductIdRequired => new("400", "ProductId is required.");
+
     }
 
     public static class Product
     {
+        public static Error IdRequired => new("400", "Product Id is required.");
+
         public static Error ProductsTableIsEmpty => new("404", "Products table is empty");
 
         public static Error ProductNotFound => new("404", "Product not found");

@@ -30,10 +30,5 @@ internal class CartItemConfiguration : IEntityTypeConfiguration<CartItem>
             .WithMany(p => p.CartItems)
             .HasForeignKey(p => p.CartId)
             .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasOne(p => p.Product)
-            .WithMany(p => p.CartItems)
-            .HasForeignKey(p => p.ProductId)
-            .OnDelete(DeleteBehavior.Cascade);
     }
 }

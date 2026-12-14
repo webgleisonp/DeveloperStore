@@ -27,17 +27,12 @@ public class GetCartByIdQueryHandlerTests
         var userId = Guid.NewGuid();
         var cart = TestEntityFactory.NewCart(userId);
         var cartId = cart.Id;
-        var createDate = DateTime.Now;
-        var cartItems = new List<CartItem>
-        {
-            TestEntityFactory.NewCartItem(cartId, quantity: 2, price: 30m),
-            TestEntityFactory.NewCartItem(cartId, quantity: 1, price: 40m)
-        };
+        cart.AddItem(TestEntityFactory.NewCartItem(quantity: 2, price: 30m));
+        cart.AddItem(TestEntityFactory.NewCartItem(quantity: 1, price: 20m));
 
         var query = new GetCartByIdQuery(cartId);
 
         _cartsRepository.GetCartByIdAsync(cartId, Arg.Any<CancellationToken>()).Returns(cart);
-        _cartItemsRepository.GetItemsByCartIdAsync(cartId, Arg.Any<CancellationToken>()).Returns(cartItems);
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
@@ -46,11 +41,10 @@ public class GetCartByIdQueryHandlerTests
         Assert.True(result.IsSuccess);
         Assert.NotNull(result.Value);
         Assert.Equal(cartId, result.Value.Id);
-        Assert.Equal(userId, result.Value.UserId);
-        Assert.Equal(cartItems.Count, result.Value.CartItems.Count());
+        Assert.Equal(userId, result.Value.CustomerId);
+        Assert.Equal(cart.CartItems.Count(), result.Value.CartItems.Count());
 
         await _cartsRepository.Received(1).GetCartByIdAsync(cartId, Arg.Any<CancellationToken>());
-        await _cartItemsRepository.Received(1).GetItemsByCartIdAsync(cartId, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -71,7 +65,6 @@ public class GetCartByIdQueryHandlerTests
         Assert.Equal(DomainErrors.Cart.CartNotFound, result.Error);
 
         await _cartsRepository.Received(1).GetCartByIdAsync(cartId, Arg.Any<CancellationToken>());
-        await _cartItemsRepository.DidNotReceive().GetItemsByCartIdAsync(cartId, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -85,13 +78,11 @@ public class GetCartByIdQueryHandlerTests
         var query = new GetCartByIdQuery(cartId);
 
         _cartsRepository.GetCartByIdAsync(cartId, Arg.Any<CancellationToken>()).Returns(cart);
-        _cartItemsRepository.GetItemsByCartIdAsync(cartId, Arg.Any<CancellationToken>()).Returns(cartItems);
 
         // Act
         await _handler.Handle(query, CancellationToken.None);
 
         // Assert
         await _cartsRepository.Received(1).GetCartByIdAsync(cartId, Arg.Any<CancellationToken>());
-        await _cartItemsRepository.Received(1).GetItemsByCartIdAsync(cartId, Arg.Any<CancellationToken>());
     }
 }

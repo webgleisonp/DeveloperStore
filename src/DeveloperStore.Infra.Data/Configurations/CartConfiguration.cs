@@ -14,10 +14,10 @@ internal class CartConfiguration : IEntityTypeConfiguration<Cart>
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(p => p.UserId)
+        builder.Property(p => p.CustomerId)
             .IsRequired();
 
-        builder.HasIndex(p => p.UserId);
+        builder.HasIndex(p => p.CustomerId);
 
         builder.Property(p => p.CreateDate)
             .IsRequired();

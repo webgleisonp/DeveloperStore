@@ -1,4 +1,4 @@
-using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Shared.Abstractions;
 using DeveloperStore.Application.Usecases.Carts;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
@@ -22,18 +22,14 @@ public sealed class AddItemToCartCommandHandlerTests
         var cart = TestEntityFactory.NewCart();
         var product = TestEntityFactory.NewProduct();
         var command = new AddItemToCartCommand(cart.Id, product.Id, 2, 50m);
-        var item = CartItem.Create(cart, product.Id, 2, 50m).Value;
         _carts.GetCartByIdAsync(cart.Id, Arg.Any<CancellationToken>()).Returns(cart);
         _products.GetProductByIdAsync(product.Id, Arg.Any<CancellationToken>()).Returns(product);
-        _items.GetCartItemByProductIdAsync(cart.Id, product.Id, Arg.Any<CancellationToken>()).Returns((CartItem)null!);
-        _items.GetItemsByCartIdAsync(cart.Id, Arg.Any<CancellationToken>()).Returns([item]);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(cart.Id, result.Value.Id);
         Assert.Single(result.Value.CartItems);
-        await _items.Received(1).CreateCartItemAsync(Arg.Any<CartItem>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -48,10 +44,10 @@ public sealed class AddItemToCartCommandHandlerTests
     {
         var cart = TestEntityFactory.NewCart();
         var product = TestEntityFactory.NewProduct();
-        var item = CartItem.Create(cart.Id, product.Id, 2, 50m).Value;
+        var item = CartItem.Create(product, 2).Value;
         _carts.GetCartByIdAsync(cart.Id, Arg.Any<CancellationToken>()).Returns(cart);
         _products.GetProductByIdAsync(product.Id, Arg.Any<CancellationToken>()).Returns(product);
-        _items.GetCartItemByProductIdAsync(cart.Id, product.Id, Arg.Any<CancellationToken>()).Returns(item);
+        cart.AddItem(item);
 
         var result = await _handler.Handle(new(cart.Id, product.Id, 2, 50m), CancellationToken.None);
 

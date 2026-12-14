@@ -1,149 +1,65 @@
-using Bogus;
+using DeveloperStore.Application.Shared;
 using DeveloperStore.Application.Usecases.Products;
-using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
-using DeveloperStore.Domain.ValueObjects;
-using NSubstitute;
 
 namespace DeveloperStore.Application.Tests.UseCases.Products;
 
 public class GetProductsQueryHandlerTests
 {
-    private readonly IProductRepository _productRepository;
-    private readonly GetProductsQueryHandler _handler;
-    private readonly Faker _faker;
-
-    public GetProductsQueryHandlerTests()
-    {
-        _productRepository = Substitute.For<IProductRepository>();
-        _handler = new GetProductsQueryHandler(_productRepository);
-
-        _faker = new Faker();
-    }
-
     [Fact]
-    public async Task GetProductsQueryHandler_ShouldReturnSuccess_WhenProductsExist()
+    public async Task Returns_products_and_pagination_metadata()
     {
-        // Arrange
-        var products = Enumerable.Range(0, 5).Select(_ => TestEntityFactory.NewProduct()).ToList();
-        var query = new GetProductsQuery();
+        var products = Enumerable.Range(1, 5)
+            .Select(index => TestEntityFactory.NewProduct($"Product {index}", index * 10m))
+            .ToArray();
+        await using var context = TestEntityFactory.NewApplicationDbContext(products);
+        var handler = new GetProductsQueryHandler(context);
 
-        _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IEnumerable<Product>>(products));
+        var result = await handler.Handle(new GetProductsQuery(1, 5), CancellationToken.None);
 
-        // Act
-        var result = await _handler.Handle(query, CancellationToken.None);
-
-        // Assert
         Assert.True(result.IsSuccess);
-        Assert.NotNull(result.Value);
-        Assert.Equal(products.Count, result.Value.Count());
+        Assert.Equal(5, result.Value.Count());
+        Assert.Equal(5, result.TotalRecords);
     }
 
     [Fact]
-    public async Task GetProductsQueryHandler_ShouldReturnFailure_WhenNoProductsExist()
+    public async Task Orders_products_by_price()
     {
-        // Arrange
-        var query = new GetProductsQuery();
+        var products = new[]
+        {
+            TestEntityFactory.NewProduct("Expensive", 100m),
+            TestEntityFactory.NewProduct("Cheap", 10m)
+        };
+        await using var context = TestEntityFactory.NewApplicationDbContext(products);
+        var handler = new GetProductsQueryHandler(context);
 
-        _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(Enumerable.Empty<Product>()));
+        var ascending = await handler.Handle(new GetProductsQuery(1, 10, "price asc"), CancellationToken.None);
+        var descending = await handler.Handle(new GetProductsQuery(1, 10, "price desc"), CancellationToken.None);
 
-        // Act
-        var result = await _handler.Handle(query, CancellationToken.None);
+        Assert.Equal("Cheap", ascending.Value.First().Title);
+        Assert.Equal("Expensive", descending.Value.First().Title);
+    }
 
-        // Assert
-        Assert.False(result.IsSuccess);
+    [Fact]
+    public async Task Rejects_invalid_pagination()
+    {
+        await using var context = TestEntityFactory.NewApplicationDbContext();
+        var handler = new GetProductsQueryHandler(context);
+
+        Assert.Equal(
+            ApplicationErrors.Pagination.InvalidPageSize,
+            (await handler.Handle(new GetProductsQuery(1, 0), CancellationToken.None)).Error);
+    }
+
+    [Fact]
+    public async Task Returns_empty_table_error()
+    {
+        await using var context = TestEntityFactory.NewApplicationDbContext();
+        var handler = new GetProductsQueryHandler(context);
+
+        var result = await handler.Handle(new GetProductsQuery(), CancellationToken.None);
+
         Assert.Equal(DomainErrors.Product.ProductsTableIsEmpty, result.Error);
-    }
-
-    [Fact]
-    public async Task GetProductsQueryHandler_ShouldReturnFailure_WhenRepositoryReturnsNull()
-    {
-        // Arrange
-        var query = new GetProductsQuery();
-
-        _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IEnumerable<Product>>(default!));
-
-        // Act
-        var result = await _handler.Handle(query, CancellationToken.None);
-
-        // Assert
-        Assert.False(result.IsSuccess);
-        Assert.Equal(DomainErrors.Product.ProductsTableIsEmpty, result.Error);
-    }
-
-    [Fact]
-    public async Task GetProductsQueryHandler_ShouldOrderProductsByPriceAsc()
-    {
-        // Arrange
-        var products = Enumerable.Range(0, 5).Select(_ => TestEntityFactory.NewProduct()).ToList();
-        var query = new GetProductsQuery(1, 5, "price asc");
-
-        _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IEnumerable<Product>>(products));
-
-        // Act
-        var result = await _handler.Handle(query, CancellationToken.None);
-
-        // Assert
-        Assert.True(result.IsSuccess);
-        Assert.Equal(products.OrderBy(p => p.Price).Select(p => p.Title), result.Value.Select(r => r.Title));
-    }
-
-    [Fact]
-    public async Task GetProductsQueryHandler_ShouldOrderProductsByPriceDesc()
-    {
-        // Arrange
-        var products = Enumerable.Range(0, 5).Select(_ => TestEntityFactory.NewProduct()).ToList();
-        var query = new GetProductsQuery(1, 5, "price desc");
-
-        _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IEnumerable<Product>>(products));
-
-        // Act
-        var result = await _handler.Handle(query, CancellationToken.None);
-
-        // Assert
-        Assert.True(result.IsSuccess);
-        Assert.Equal(products.OrderByDescending(p => p.Price).Select(p => p.Title), result.Value.Select(r => r.Title));
-    }
-
-    [Fact]
-    public async Task GetProductsQueryHandler_ShouldReturnFailure_WhenPageSizeIsZero()
-    {
-        // Arrange
-        var products = Enumerable.Range(0, 5).Select(_ => TestEntityFactory.NewProduct()).ToList();
-        var query = new GetProductsQuery(1, 0);
-
-        _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IEnumerable<Product>>(products));
-
-        // Act
-        var result = await _handler.Handle(query, CancellationToken.None);
-
-        // Assert
-        Assert.False(result.IsSuccess);
-        Assert.Equal(DomainErrors.Pagination.InvalidPageSize, result.Error);
-    }
-
-    [Fact]
-    public async Task GetProductsQueryHandler_ShouldReturnFailure_WhenPageExceedsLimit()
-    {
-        // Arrange
-        var products = Enumerable.Range(0, 5).Select(_ => TestEntityFactory.NewProduct()).ToList();
-        var query = new GetProductsQuery(10, 2);
-
-        _productRepository.GetProductsAsync(Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IEnumerable<Product>>(products));
-
-        // Act
-        var result = await _handler.Handle(query, CancellationToken.None);
-
-        // Assert
-        Assert.False(result.IsSuccess);
-        Assert.Equal(DomainErrors.Pagination.PageExceedsLimit(10, 3), result.Error);
     }
 }

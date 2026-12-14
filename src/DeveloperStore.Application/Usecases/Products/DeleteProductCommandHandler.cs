@@ -1,4 +1,4 @@
-using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Shared.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;

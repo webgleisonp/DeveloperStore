@@ -1,4 +1,4 @@
-using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Shared.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
@@ -11,19 +11,27 @@ public sealed class AddItemToCartCommandHandler(ICartRepository cartRepository, 
     public async Task<Result<CartsResponse>> Handle(AddItemToCartCommand request, CancellationToken cancellationToken)
     {
         var cart = await cartRepository.GetCartByIdAsync(request.CartId, cancellationToken);
-        if (cart is null) return Result.Failure<CartsResponse>(DomainErrors.Cart.CartNotFound);
-        if (await productRepository.GetProductByIdAsync(request.ProductId, cancellationToken) is null)
-            return Result.Failure<CartsResponse>(DomainErrors.Product.ProductNotFound);
-        if (await cartItemsRepository.GetCartItemByProductIdAsync(request.CartId, request.ProductId, cancellationToken) is not null)
+        
+        if (cart is null)
+            return Result.Failure<CartsResponse>(DomainErrors.Cart.CartNotFound);
+
+        if (cart.CartItems.Any(ci => ci.ProductId == request.ProductId))
             return Result.Failure<CartsResponse>(DomainErrors.CartItem.CartItemExists);
 
-        var itemResult = CartItem.Create(cart, request.ProductId, request.Quantity, request.ItemPrice);
-        if (itemResult.IsFailure) return Result.Failure<CartsResponse>(itemResult.Error);
-        await cartItemsRepository.CreateCartItemAsync(itemResult.Value, cancellationToken);
+        var product = await productRepository.GetProductByIdAsync(request.ProductId, cancellationToken);
+        if (product is null)
+            return Result.Failure<CartsResponse>(DomainErrors.Product.ProductNotFound);
+
+        var itemResult = CartItem.Create(product, request.Quantity);
+        if (itemResult.IsFailure)
+            return Result.Failure<CartsResponse>(itemResult.Error);
+
+        var addResult = cart.AddItem(itemResult.Value);
+        if (addResult.IsFailure)
+            return Result.Failure<CartsResponse>(addResult.Error);
+
         await unityOfWork.SaveChangesAsync(cancellationToken);
 
-        var cartItems = await cartItemsRepository.GetItemsByCartIdAsync(request.CartId, cancellationToken);
-        if (!cartItems.Any()) return Result.Failure<CartsResponse>(DomainErrors.CartItem.CartItemNotFound);
-        return Result.Success(new CartsResponse(cart.Id, cart.UserId, cart.CreateDate, cartItems.Select(ci => new CartItemsResponse(ci.CartId, ci.ProductId, ci.Quantity, ci.Price))));
+        return Result.Success(new CartsResponse(cart.Id, cart.CustomerId, cart.CreateDate, cart.CartItems.Select(ci => new CartItemsResponse(ci.CartId, ci.ProductId, ci.Quantity, ci.Price))));
     }
 }

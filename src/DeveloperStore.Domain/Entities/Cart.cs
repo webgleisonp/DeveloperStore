@@ -9,6 +9,7 @@ public sealed class Cart : AggregateRoot
     private readonly List<CartItem> _cartItems = [];
 
     private Cart() { }
+
     private Cart(Guid id) : base(id) { }
 
     public Guid CustomerId { get; private set; }
@@ -34,16 +35,29 @@ public sealed class Cart : AggregateRoot
             return Result.Failure(DomainErrors.Cart.CartClosed);
 
         if (item is null) return Result.Failure(DomainErrors.Cart.ItemsRequired);
+
+        if (item.ProductId == Guid.Empty)
+            return Result.Failure(DomainErrors.CartItem.ProductIdRequired);
+
+        if (_cartItems.Any(cartItem => cartItem.ProductId == item.ProductId))
+            return Result.Failure(DomainErrors.CartItem.CartItemExists);
+
         item.AttachTo(this);
         _cartItems.Add(item);
         return Result.Success();
     }
 
-    public Result SetCreateDate(DateTime value)
+    public Result RemoveItem(CartItem? item)
     {
-        var result = ValidateCreateDate(value);
-        if (result.IsSuccess) CreateDate = value;
-        return result;
+        if (Status == CartStatus.Closed)
+            return Result.Failure(DomainErrors.Cart.CartClosed);
+
+        if (item is null)
+            return Result.Failure(DomainErrors.Cart.ItemsRequired);
+
+        _cartItems.Remove(item);
+        
+        return Result.Success();
     }
 
     public Result Close()

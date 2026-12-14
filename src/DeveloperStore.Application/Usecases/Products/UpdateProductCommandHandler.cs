@@ -1,4 +1,4 @@
-using DeveloperStore.Application.Abstractions;
+using DeveloperStore.Application.Shared.Abstractions;
 using DeveloperStore.Domain.Abstractions.Repositories;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
@@ -11,21 +11,26 @@ public sealed class UpdateProductCommandHandler(IProductRepository productReposi
 {
     public async Task<Result<ProductResponse>> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
     {
-        var rating = Rating.Create(request.RatingRate, request.RatingCount).Value;
-        var candidate = Product.Create(request.Title, request.Price, request.Description, request.Category, request.Image, rating);
-        if (candidate.IsFailure) return Result.Failure<ProductResponse>(candidate.Error);
         var product = await productRepository.GetProductByIdAsync(request.Id, cancellationToken);
-        if (product is null) return Result.Failure<ProductResponse>(DomainErrors.Product.ProductNotFound);
+        if (product is null)
+            return Result.Failure<ProductResponse>(DomainErrors.Product.ProductNotFound);
 
-        product.SetTitle(candidate.Value.Title);
-        product.SetPrice(candidate.Value.Price);
-        product.SetDescription(candidate.Value.Description);
-        product.SetCategory(candidate.Value.Category);
-        product.SetImage(candidate.Value.Image);
-        product.SetRating(candidate.Value.Rating);
-
+        var rating = Rating.Create(request.RatingRate, request.RatingCount).Value;
+        var updateResult = product.Update(request.Title, request.Price, request.Description, request.Category, request.Image, rating);
+        if (updateResult.IsFailure)
+            return Result.Failure<ProductResponse>(updateResult.Error);
+        
         await productRepository.UpdateProductAsync(product, cancellationToken);
+        
         await unityOfWork.SaveChangesAsync(cancellationToken);
-        return Result.Success(new ProductResponse(product.Id, product.Title, product.Price, product.Description, product.Category, product.Image, product.Rating));
+        
+        return Result.Success(new ProductResponse(
+            product.Id,
+            product.Title,
+            product.Price,
+            product.Description,
+            product.Category,
+            product.Image,
+            product.Rating));
     }
 }

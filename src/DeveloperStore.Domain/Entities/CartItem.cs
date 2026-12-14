@@ -15,40 +15,29 @@ public sealed class CartItem : Entity
     public Cart Cart { get; private set; } = null!;
     public Product Product { get; private set; } = null!;
 
-    public static Result<CartItem> Create(Guid cartId, Guid productId, int quantity, decimal itemPrice)
+    public static Result<CartItem> Create(Product? product, int quantity)
     {
+        if (product is null)
+            return Result.Failure<CartItem>(DomainErrors.Product.ProductNotFound);
+
+        if (product.Id == Guid.Empty)
+            return Result.Failure<CartItem>(DomainErrors.CartItem.ProductIdRequired);
+
         var result = ValidateQuantity(quantity);
-        if (result.IsFailure) return Result.Failure<CartItem>(result.Error);
-        result = ValidatePrice(itemPrice);
-        if (result.IsFailure) return Result.Failure<CartItem>(result.Error);
-        return Result.Success(new CartItem(Guid.NewGuid()) { CartId = cartId, ProductId = productId, Quantity = quantity, Price = CalculateDiscount(itemPrice, quantity) });
-    }
+        if (result.IsFailure) 
+            return Result.Failure<CartItem>(result.Error);
 
-    public static Result<CartItem> Create(Cart cart, Guid productId, int quantity, decimal itemPrice)
-    {
-        var result = Create(cart.Id, productId, quantity, itemPrice);
-        if (result.IsSuccess)
+        result = ValidatePrice(product.Price);
+        if (result.IsFailure)
+            return Result.Failure<CartItem>(result.Error);
+
+        return Result.Success(new CartItem(Guid.NewGuid())
         {
-            var attachResult = cart.AddItem(result.Value);
-            if (attachResult.IsFailure) return Result.Failure<CartItem>(attachResult.Error);
-        }
-        return result;
-    }
-
-    public Result SetQuantity(int value)
-    {
-        var result = ValidateQuantity(value);
-        if (result.IsFailure) return result;
-        Quantity = value;
-        return Result.Success();
-    }
-
-    public Result SetItemPrice(decimal value)
-    {
-        var result = ValidatePrice(value);
-        if (result.IsFailure) return result;
-        Price = CalculateDiscount(value, Quantity);
-        return Result.Success();
+            ProductId = product.Id,
+            Product = product,
+            Quantity = quantity,
+            Price = CalculateDiscount(product.Price, quantity)
+        });
     }
 
     internal void AttachTo(Cart cart)

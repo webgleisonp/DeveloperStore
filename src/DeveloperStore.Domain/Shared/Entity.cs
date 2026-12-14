@@ -14,4 +14,11 @@ public abstract class Entity : ICreatable, IUpdatable, IDeletable
     public Guid? UpdatedBy { get; private set; }
     public DateTimeOffset? DeletedAt { get; private set; }
     public Guid? DeletedBy { get; private set; }
+
+    public void SetCreatedAt(DateTimeOffset createdAt) => CreatedAt = createdAt;
+    public void SetCreatedBy(Guid createdBy) => CreatedBy = createdBy;
+    public void SetUpdatedAt(DateTimeOffset updatedAt) => UpdatedAt = updatedAt;
+    public void SetUpdatedBy(Guid updatedBy) => UpdatedBy = updatedBy;
+    public void SetDeletedAt(DateTimeOffset deletedAt) => DeletedAt = deletedAt;
+    public void SetDeletedBy(Guid deletedBy) => DeletedBy = deletedBy;
 }

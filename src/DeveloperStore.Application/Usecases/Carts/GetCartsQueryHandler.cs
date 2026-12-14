@@ -1,31 +1,31 @@
-using DeveloperStore.Application.Abstractions;
 using DeveloperStore.Application.Shared;
-using DeveloperStore.Domain.Abstractions.Repositories;
+using DeveloperStore.Application.Shared.Abstractions;
 using DeveloperStore.Domain.Entities;
 using DeveloperStore.Domain.Errors;
 using DeveloperStore.Domain.Shared;
+using Microsoft.EntityFrameworkCore;
 
 namespace DeveloperStore.Application.Usecases.Carts;
 
-public sealed class GetCartsQueryHandler(ICartRepository cartsRepository) : IPagedResultHandler<Cart>
+public sealed class GetCartsQueryHandler(IApplicationDbContext applicationDbContext)
 {
     public async Task<PaginatedResult<IEnumerable<CartsResponse>>> Handle(GetCartsQuery request, CancellationToken cancellationToken)
     {
-        var carts = await cartsRepository.GetCartsAsync(cancellationToken);
+        if (request.Page <= 0)
+            return PaginatedResult.Failure<IEnumerable<CartsResponse>>(ApplicationErrors.Pagination.InvalidPageNumber);
 
-        if (carts is null || !carts.Any())
-            return PaginatedResult.Failure<IEnumerable<CartsResponse>>(DomainErrors.Cart.CartsTableIsEmpty);
+        if (request.PageSize <= 0)
+            return PaginatedResult.Failure<IEnumerable<CartsResponse>>(ApplicationErrors.Pagination.InvalidPageSize);
 
-        var cartItems = await cartItemsRepository.GetCartItemsAsync(cancellationToken);
-
-        if (cartItems is null || !cartItems.Any())
-            return PaginatedResult.Failure<IEnumerable<CartsResponse>>(DomainErrors.CartItem.CartItemsTableIsEmpty);
+        var query = applicationDbContext.Carts
+            .Include(ci => ci.CartItems)
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(request.Order))
         {
             var orderParts = request.Order.Split(',');
 
-            IOrderedEnumerable<Cart>? orderedResult = null;
+            IOrderedQueryable<Cart>? orderedResult = null;
 
             foreach (var part in orderParts)
             {
@@ -39,8 +39,8 @@ public sealed class GetCartsQueryHandler(ICartRepository cartsRepository) : IPag
                 if (orderedResult == null)
                 {
                     orderedResult = isDescending
-                        ? carts.OrderByDescending(u => GetPropertyValue(u, propertyName))
-                        : carts.OrderBy(u => GetPropertyValue(u, propertyName));
+                        ? query.OrderByDescending(u => GetPropertyValue(u, propertyName))
+                        : query.OrderBy(u => GetPropertyValue(u, propertyName));
                 }
                 else
                 {
@@ -49,30 +49,29 @@ public sealed class GetCartsQueryHandler(ICartRepository cartsRepository) : IPag
                         : orderedResult.ThenBy(u => GetPropertyValue(u, propertyName));
                 }
             }
-            carts = orderedResult is not null ? orderedResult : carts;
+
+            query = orderedResult is not null ? orderedResult : query;
         }
 
-        var totalItems = carts.Count();
-        var currentPage = request.Page ?? 1;
-        var pageSize = request.PageSize ?? totalItems;
+        var totalItems = await query.CountAsync(cancellationToken);
+
+        var carts = await query
+            .Skip((request.Page - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .ToListAsync(cancellationToken);
+
+        if (carts is null || !carts.Any())
+            return PaginatedResult.Failure<IEnumerable<CartsResponse>>(DomainErrors.Cart.CartsTableIsEmpty);
+
+        var currentPage = request.Page;
+        var pageSize = request.PageSize;
         var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
 
-        if (request.Page.HasValue && request.PageSize.HasValue)
-        {
-            if (currentPage <= 0)
-                return PaginatedResult.Failure<IEnumerable<CartsResponse>>(ApplicationErrors.Pagination.InvalidPageNumber);
+        if (request.Page > totalPages)
+            return PaginatedResult.Failure<IEnumerable<CartsResponse>>(ApplicationErrors.Pagination.PageExceedsLimit(request.Page, totalPages));
 
-            if (pageSize <= 0)
-                return PaginatedResult.Failure<IEnumerable<CartsResponse>>(ApplicationErrors.Pagination.InvalidPageSize);
-
-            if (currentPage > totalPages)
-                return PaginatedResult.Failure<IEnumerable<CartsResponse>>(ApplicationErrors.Pagination.PageExceedsLimit(currentPage, totalPages));
-
-            carts = carts.Skip((currentPage - 1) * pageSize).Take(pageSize);
-        }
-
-        var cartItemsResponse = cartItems.Select(ci => new CartItemsResponse(ci.CartId, ci.ProductId, ci.Quantity, ci.Price));
-        var cartsResponse = carts.Select(c => new CartsResponse(c.Id, c.UserId, c.CreateDate, cartItemsResponse.Where(ci => ci.CartId == c.Id)));
+        var cartItemsResponse = carts.SelectMany(c => c.CartItems.Select(ci => new CartItemsResponse(ci.CartId, ci.ProductId, ci.Quantity, ci.Price)));
+        var cartsResponse = carts.Select(c => new CartsResponse(c.Id, c.CustomerId, c.CreateDate, cartItemsResponse.Where(ci => ci.CartId == c.Id)));
 
         return PaginatedResult.Success(cartsResponse, totalItems, currentPage, pageSize);
     }
@@ -82,7 +81,7 @@ public sealed class GetCartsQueryHandler(ICartRepository cartsRepository) : IPag
         return propertyName.ToLower() switch
         {
             "id" => value.Id,
-            "userId" => value.UserId,
+            "customerId" => value.CustomerId,
             "createDate" => value.CreateDate,
             _ => null
         };
